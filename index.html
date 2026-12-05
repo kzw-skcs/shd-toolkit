@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SHD Toolkit</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0c2f4d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SHD Toolkit">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --navy:#0c2f4d; --navy2:#16466f; --blue:#1d6a96; --accent:#e4572e;
+  --bg:#f2f5f8; --card:#ffffff; --line:#d9e1e8; --text:#1b2733; --sub:#5b6b7a;
+  --ok:#0e8a5f; --ok-bg:#e6f6ef; --warn:#b86a00; --warn-bg:#fff4dc;
+  --danger:#c8322b; --danger-bg:#fdecea; --info:#1d5fa8; --info-bg:#e8f1fb;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;
+  background:var(--bg);color:var(--text);font-size:15px;line-height:1.55;
+  padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+header.app{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;
+  padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;display:flex;align-items:center;gap:8px}
+header.app h1{font-size:17px;margin:0;flex:1;font-weight:700;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.app button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;min-height:44px;padding:0 12px;font-size:13px;font-weight:600}
+#btnBack{display:none;min-width:44px;font-size:20px;padding:0}
+main{max-width:760px;margin:0 auto;padding:12px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 10px;color:var(--navy);display:flex;align-items:center;gap:6px}
+.card h2 small{font-weight:500;color:var(--sub);font-size:12px}
+.hint{font-size:12px;color:var(--sub);margin:6px 0 0}
+.tool{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:14px;margin-bottom:10px;min-height:76px;font:inherit;color:inherit}
+.tool .ic{width:48px;height:48px;border-radius:12px;background:var(--info-bg);display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.tool b{display:block;font-size:15px;color:var(--navy)}
+.tool span{font-size:12px;color:var(--sub)}
+.tool.soon{opacity:.55;border-style:dashed}
+label.f{display:block;font-size:12px;color:var(--sub);margin-bottom:3px}
+input[type=number],input[type=text],input[type=date],textarea{width:100%;font:inherit;font-size:16px;padding:9px 8px;border:1px solid #c3ced8;border-radius:9px;background:#fff;color:var(--text);min-height:44px}
+input:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:0;border-color:var(--blue)}
+textarea{min-height:60px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{flex:1 1 auto;min-height:46px;border-radius:11px;border:1px solid var(--navy2);background:#fff;color:var(--navy2);font:inherit;font-weight:700;font-size:14px;padding:0 12px}
+.btn.pri{background:var(--navy2);color:#fff}
+.btn.ghost{border-color:var(--line);color:var(--sub);font-weight:600}
+.btn.sm{flex:none;min-height:40px;font-size:13px}
+/* AVA stage grid */
+.sgrid{display:grid;grid-template-columns:42px repeat(4,1fr);gap:5px;align-items:center}
+.sgrid .h{font-size:11px;color:var(--sub);text-align:center;line-height:1.25}
+.sgrid .h b{display:block;color:var(--text);font-size:12px}
+.sgrid .s{font-weight:700;font-size:13px;color:var(--navy)}
+.sgrid input{padding:8px 4px;text-align:center}
+.verdict{border-radius:14px;padding:16px;margin-bottom:12px;border:2px solid var(--line);background:#fff}
+.verdict .lab{font-size:12px;color:var(--sub);font-weight:600}
+.verdict .val{font-size:38px;font-weight:800;line-height:1.1;margin:2px 0 4px;font-variant-numeric:tabular-nums}
+.verdict .val small{font-size:16px;font-weight:600;margin-left:4px}
+.verdict .dx{font-size:19px;font-weight:800}
+.verdict .why{font-size:12.5px;margin-top:4px;color:var(--text)}
+.verdict.true{border-color:var(--danger);background:var(--danger-bg)}.verdict.true .dx,.verdict.true .val{color:var(--danger)}
+.verdict.pseudo{border-color:var(--info);background:var(--info-bg)}.verdict.pseudo .dx,.verdict.pseudo .val{color:var(--info)}
+.verdict.na{border-style:dashed}
+.banner{border-radius:12px;padding:11px 12px;margin-bottom:12px;font-size:13.5px;border:1px solid}
+.banner b{display:block;font-size:14.5px;margin-bottom:2px}
+.banner.warn{background:var(--warn-bg);border-color:#e9b655;color:#5c3900}
+.banner.ok{background:var(--ok-bg);border-color:#8fd3b6;color:#0a4f37}
+.banner.info{background:var(--info-bg);border-color:#a9c8ea;color:#123d6b}
+.banner.danger{background:var(--danger-bg);border-color:#efaaa5;color:#7a1712}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi .k{font-size:11.5px;color:var(--sub)}
+.kpi .v{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:12px;font-weight:600;color:var(--sub);margin-left:3px}
+.kpi .t{font-size:11.5px;font-weight:700}
+.kpi.bad .v,.kpi.bad .t{color:var(--warn)} .kpi.good .t{color:var(--ok)}
+table.t{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+table.t th{font-size:11.5px;color:var(--sub);font-weight:600}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t tr.pk td{font-weight:700;background:#f6f9fc}
+.tablewrap{overflow-x:auto}
+.rimgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rimgrid label.f b{color:var(--navy);margin-right:3px}
+.fromsel{width:100%;margin-top:4px;font:inherit;font-size:13px;min-height:36px;border:1px solid #c3ced8;border-radius:8px;background:#fff;color:var(--sub);padding:0 4px}
+.rim-in.bad input{border-color:var(--danger);background:var(--danger-bg);color:var(--danger);font-weight:700}
+.sld{display:flex;align-items:center;gap:10px}
+.sld input[type=range]{flex:1;min-height:44px}
+.sld output{min-width:46px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.subbox{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px;background:#fafcfd}
+.subbox .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-weight:700;color:var(--navy)}
+#asdStage{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;touch-action:pan-y}
+#asdStage svg{display:block;width:100%;height:auto}
+#asdStage [data-sub]{cursor:grab;touch-action:none}
+ul.flags{margin:0;padding-left:1.2em;font-size:13.5px}
+ul.flags li{margin-bottom:3px}
+.hist{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
+.hist:last-child{border-bottom:0}
+.hist .m{flex:1;min-width:0}.hist .m b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist .m span{font-size:12px;color:var(--sub)}
+.ref h3{font-size:14px;margin:12px 0 4px;color:var(--navy)}
+.ref p,.ref li{font-size:13px}.ref ul,.ref ol{padding-left:1.3em;margin:4px 0}
+.formula{background:#f6f9fc;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13.5px;font-family:ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;white-space:nowrap}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);display:flex;
+  padding-bottom:env(safe-area-inset-bottom,0)}
+nav.bottom button{flex:1;background:none;border:0;min-height:58px;font:inherit;font-size:11px;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+nav.bottom button i{font-style:normal;font-size:21px;line-height:1}
+nav.bottom button.on{color:var(--navy2);font-weight:700}
+#toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(20,30,40,.92);color:#fff;
+  padding:9px 16px;border-radius:20px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:90%}
+#toast.on{opacity:1}
+#printSheet{display:none}
+.disc{font-size:11.5px;color:var(--sub);margin:4px 2px 0}
+@media (min-width:700px){.sgrid{grid-template-columns:64px repeat(4,1fr);gap:8px}.rimgrid{grid-template-columns:repeat(4,1fr)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@page{size:A4 portrait;margin:12mm}
+@media print{
+  body{background:#fff;padding:0;font-size:11pt}
+  header.app,main,nav.bottom,#toast{display:none!important}
+  #printSheet{display:block}
+  #printSheet h1{font-size:15pt;margin:0 0 2mm;color:#000}
+  #printSheet .meta{font-size:10pt;display:flex;gap:8mm;flex-wrap:wrap;border-bottom:1px solid #999;padding-bottom:2mm;margin-bottom:3mm}
+  #printSheet .fig{width:112mm;margin:0 auto}
+  #printSheet .fig svg{width:100%;height:auto;display:block}
+  #printSheet .cols{display:grid;grid-template-columns:1.25fr 1fr;gap:6mm;margin-top:3mm}
+  #printSheet table{width:100%;border-collapse:collapse;font-size:9.5pt}
+  #printSheet th,#printSheet td{border:1px solid #999;padding:0.9mm 2mm;text-align:left}
+  #printSheet td.n{text-align:right;font-variant-numeric:tabular-nums}
+  #printSheet td.bad{font-weight:700;color:#b00020}
+  #printSheet h2{font-size:10.5pt;margin:0 0 1.5mm}
+  #printSheet .foot{font-size:8pt;color:#555;margin-top:3mm}
+  #printSheet ul{margin:0;padding-left:5mm;font-size:9.5pt}
+}
+</style>
+</head>
+<body>
+<header class="app">
+  <button id="btnBack" aria-label="ツール一覧に戻る" onclick="go('home')">‹</button>
+  <h1 id="title">SHD Toolkit</h1>
+  <button onclick="updateApp()">🔄 更新</button>
+</header>
+
+<main>
+<!-- ================= HOME ================= -->
+<section class="view on" id="view-home">
+  <button class="tool" onclick="go('ava')">
+    <div class="ic">🫀</div>
+    <div><b>Projected AVA（LFLG AS）</b><span>ドブタミン負荷エコーから流量250 mL/s時のAVAを算出し、True / Pseudo-severe ASを判定</span></div>
+  </button>
+  <button class="tool" onclick="go('asd')">
+    <div class="ic">✏️</div>
+    <div><b>ASD 病変・リム シェーマ</b><span>8か所のリム径と欠損孔サイズからシェーマを自動作成。PNG保存・印刷（PDF）対応</span></div>
+  </button>
+  <div class="tool soon"><div class="ic">＋</div><div><b>今後追加予定</b><span>SHD関連のツールを順次追加していきます</span></div></div>
+  <p class="disc">本アプリは医師の判断を補助するためのツールです。計測値の入力内容と結果は必ずご自身で確認し、最終的な診断・治療方針は総合的に判断してください。入力内容はこの端末内にのみ保存されます（患者氏名は入力しないでください）。</p>
+</section>
+
+<!-- ================= AVA ================= -->
+<section class="view" id="view-ava">
+  <div class="card">
+    <h2>基本計測</h2>
+    <div class="row2">
+      <div><label class="f" for="avaLvot">LVOT径（mm）</label><input id="avaLvot" type="number" inputmode="decimal" step="0.1" placeholder="例 20"></div>
+      <div><label class="f" for="avaBsa">体表面積 m²（任意）</label><input id="avaBsa" type="number" inputmode="decimal" step="0.01" placeholder="例 1.55"></div>
+    </div>
+    <p class="hint">LVOT径は安静時の計測値を全段階で共通に使用します。</p>
+  </div>
+
+  <div class="card">
+    <h2>各負荷段階の計測値 <small>安静時＋1段階以上</small></h2>
+    <div class="sgrid" id="avaGrid"></div>
+    <p class="hint">計測した段階だけ入力してください（空欄の段階は無視）。3点以上そろうと回帰法で算出します。LVETは大動脈弁の駆出時間。平均圧較差は任意です。</p>
+    <div class="btns">
+      <button class="btn ghost sm" onclick="avaSample()">サンプル入力</button>
+      <button class="btn ghost sm" onclick="avaClear()">クリア</button>
+    </div>
+  </div>
+
+  <div id="avaOut"></div>
+</section>
+
+<!-- ================= ASD ================= -->
+<section class="view" id="view-asd">
+  <div class="card">
+    <h2>症例情報 <small>任意・氏名は入力しない</small></h2>
+    <div class="row2">
+      <div><label class="f" for="asdId">症例ID・メモ番号</label><input id="asdId" type="text" placeholder="例 ASD-012" autocomplete="off"></div>
+      <div><label class="f" for="asdDate">検査日</label><input id="asdDate" type="date"></div>
+    </div>
+    <div style="margin-top:8px"><label class="f" for="asdMemo">コメント</label><textarea id="asdMemo" placeholder="例 TEE所見、心房中隔瘤の有無 など"></textarea></div>
+  </div>
+
+  <div class="card">
+    <h2>欠損孔（主孔）</h2>
+    <div class="row2">
+      <div><label class="f" for="asdL">長径（mm）</label><input id="asdL" type="number" inputmode="decimal" step="0.1" placeholder="例 15"></div>
+      <div><label class="f" for="asdS">短径（mm）</label><input id="asdS" type="number" inputmode="decimal" step="0.1" placeholder="例 14"></div>
+    </div>
+    <label class="f" style="margin-top:8px" for="asdRot">長軸の向き（0°＝前後方向／90°＝頭尾方向）</label>
+    <div class="sld"><input id="asdRot" type="range" min="0" max="175" step="5" value="90"><output id="asdRotO">90°</output></div>
+  </div>
+
+  <div class="card">
+    <h2>リム径（mm） <small>5 mm未満は赤で表示</small></h2>
+    <div class="rimgrid" id="rimGrid"></div>
+    <p class="hint">多孔の場合は、各構造物にもっとも近い欠損孔の縁からの距離を入力してください（どの孔から測ったかは「計測元」で変更できます）。空欄のリムは「未計測」として灰色の点線で描きます。</p>
+  </div>
+
+  <div class="card">
+    <h2>副孔 <small>最大2個</small></h2>
+    <div id="subList"></div>
+    <div class="btns"><button class="btn sm" id="btnAddSub" onclick="asdAddSub()">＋ 副孔を追加</button></div>
+    <p class="hint">副孔は図の上でドラッグしても位置を動かせます（方向と主孔との距離に反映されます）。</p>
+  </div>
+
+  <div class="card">
+    <h2>シェーマ <small>右房側から見た図・実寸比例</small></h2>
+    <div id="asdStage"></div>
+    <div class="btns">
+      <button class="btn pri" onclick="asdPNG()">🖼 PNG保存</button>
+      <button class="btn pri" onclick="asdPrint()">🖨 印刷 / PDF</button>
+    </div>
+    <div class="btns">
+      <button class="btn" onclick="asdSave()">履歴に保存</button>
+      <button class="btn ghost" onclick="asdSample()">サンプル</button>
+      <button class="btn ghost" onclick="asdClear()">クリア</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>まとめ</h2>
+    <div id="asdSummary"></div>
+  </div>
+</section>
+
+<!-- ================= HISTORY ================= -->
+<section class="view" id="view-history">
+  <div class="card">
+    <h2>履歴 <small>この端末に最大50件</small></h2>
+    <div id="histList"></div>
+    <div class="btns"><button class="btn ghost sm" onclick="histClear()">すべて削除</button></div>
+  </div>
+</section>
+
+<!-- ================= REF ================= -->
+<section class="view" id="view-ref">
+  <div class="card ref">
+    <h2>📚 Projected AVA</h2>
+    <p>低流量・低圧較差AS（主にLVEF低下のclassical LFLG AS）で、ドブタミン負荷後も流量が正常化せずAVAと圧較差の不一致が残るときに、「流量が正常（250 mL/s）だったらAVAはいくつか」を推定する指標です。</p>
+    <h3>計算式</h3>
+    <div class="formula">SV = π × (LVOT径/2)² × LVOT VTI</div>
+    <div class="formula" style="margin-top:4px">Q（平均経弁流量）= SV ÷ LVET</div>
+    <div class="formula" style="margin-top:4px">AVA = SV ÷ AV VTI</div>
+    <div class="formula" style="margin-top:4px">AVAproj = AVArest + 傾き × (250 − Qrest)</div>
+    <ul>
+      <li><b>簡易法</b>：傾き＝(AVApeak − AVArest) ÷ (Qpeak − Qrest)。安静時と最大流量時の2点。</li>
+      <li><b>回帰法（従来法）</b>：各段階のAVAをQに対してプロットし、最小二乗法の回帰直線の傾きを使用。本アプリでは3点以上で自動的に採用。</li>
+    </ul>
+    <h3>判定</h3>
+    <ul>
+      <li>AVAproj ≤ 1.0 cm²：True severe AS を支持</li>
+      <li>AVAproj ＞ 1.0 cm²：Pseudo-severe AS を示唆</li>
+      <li>Qの増加率が15%未満では推定の信頼性が低い（CTの大動脈弁石灰化スコアなど他の指標を併用）。</li>
+      <li>Qは心拍出量ではなく「収縮期の平均経弁流量」。SV増加率20%以上で定義するflow reserveとは別の指標で、SVが増えなくてもLVET短縮でQは増加しうる。</li>
+    </ul>
+    <h3>主な文献</h3>
+    <ol>
+      <li>Blais C, et al. Circulation 2006;113:711-721（TOPAS：Projected AVAの提唱）</li>
+      <li>Clavel MA, et al. J Am Soc Echocardiogr 2010;23:380-386（簡易法の検証、流量増加15%以上）</li>
+      <li>Annabi MS, et al. J Am Coll Cardiol 2018;71:475-485（AVAproj ≤1.0 cm²の診断精度・予後）</li>
+      <li>Baumgartner H, et al. J Am Soc Echocardiogr 2017;30:372-392（EACVI/ASE AS評価の推奨）</li>
+    </ol>
+  </div>
+  <div class="card ref">
+    <h2>📚 ASD リム</h2>
+    <p>欠損孔と周囲構造物の間の中隔組織をリムと呼び、TEEで以下の8か所を心周期中の最小径で計測します。</p>
+    <ol>
+      <li>心房後壁リム（posterior）</li>
+      <li>大動脈（バルサルバ）リム（aortic）</li>
+      <li>心房前上壁・左房天井リム（superior）</li>
+      <li>下大静脈リム（IVC）</li>
+      <li>上大静脈リム（SVC）</li>
+      <li>冠静脈洞リム（CS）</li>
+      <li>右上肺静脈リム（RUPV）</li>
+      <li>房室弁リム（AV valve）</li>
+    </ol>
+    <ul>
+      <li>大動脈側以外のリムが短い（5 mm前後以下）場合は閉鎖栓脱落のリスクがあり、経皮的閉鎖の適応を慎重に判断します。</li>
+      <li>大動脈リムが短い場合は、閉鎖栓と周囲構造の干渉によるerosion（心侵食・穿孔）に注意します。</li>
+      <li>シェーマは右房側から中隔を正面視した模式図です（上＝頭側、右＝前方）。リム径と欠損孔径は実寸比例ですが、周囲構造物の形は模式的です。</li>
+    </ul>
+  </div>
+  <p class="disc">SHD Toolkit v1.0（2026-12）／ SK Clinical Support</p>
+</section>
+</main>
+
+<nav class="bottom">
+  <button id="nav-home" class="on" onclick="go('home')"><i>🧰</i>ツール</button>
+  <button id="nav-history" onclick="go('history')"><i>🕘</i>履歴</button>
+  <button id="nav-ref" onclick="go('ref')"><i>📚</i>参考</button>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="printSheet"></div>
+
+<script>
+'use strict';
+/* ============ 共通 ============ */
+const $ = id => document.getElementById(id);
+const num = v => { if (v === '' || v == null) return null; const x = parseFloat(String(v).replace(',', '.')); return isFinite(x) ? x : null; };
+const fx = (v, d) => (v == null || !isFinite(v)) ? '—' : v.toFixed(d);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const TITLES = { home: 'SHD Toolkit', ava: 'Projected AVA', asd: 'ASD リムシェーマ', history: '履歴', ref: '参考' };
+let curView = 'home';
+function go(v) {
+  curView = v;
+  document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'view-' + v));
+  $('title').textContent = TITLES[v];
+  const tool = (v === 'ava' || v === 'asd');
+  $('btnBack').style.display = tool ? 'block' : 'none';
+  ['home', 'history', 'ref'].forEach(k => $('nav-' + k).classList.toggle('on', k === v || (k === 'home' && tool)));
+  if (v === 'history') histRender();
+  if (v === 'asd') asdRender();
+  window.scrollTo(0, 0);
+}
+let toastT;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
+function updateApp() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(regs => { regs.forEach(r => r.update()); }).catch(() => {});
+  }
+  try { if (window.caches) caches.keys().then(ks => ks.forEach(k => caches.delete(k))); } catch (e) {}
+  setTimeout(() => { location.href = location.pathname + '?_v=' + Date.now(); }, 300);
+}
+/* 履歴（localStorage・最大50件） */
+const HKEY = 'shd-toolkit-history-v1';
+function histLoad() { try { return JSON.parse(localStorage.getItem(HKEY) || '[]'); } catch (e) { return []; } }
+function histPush(item) {
+  const a = histLoad(); a.unshift(item); while (a.length > 50) a.pop();
+  try { localStorage.setItem(HKEY, JSON.stringify(a)); toast('履歴に保存しました'); } catch (e) { toast('保存できませんでした'); }
+}
+function histRender() {
+  const a = histLoad();
+  $('histList').innerHTML = a.length ? a.map((h, i) => `
+    <div class="hist"><div class="m"><b>${h.type === 'ava' ? '🫀' : '✏️'} ${esc(h.title)}</b><span>${esc(new Date(h.ts).toLocaleString('ja-JP'))}</span></div>
+    <button class="btn sm" onclick="histOpen(${i})">開く</button><button class="btn ghost sm" onclick="histDel(${i})" aria-label="削除">✕</button></div>`).join('')
+    : '<p class="hint">まだ履歴はありません。各ツールの「履歴に保存」で記録できます。</p>';
+}
+function histOpen(i) { const h = histLoad()[i]; if (!h) return; if (h.type === 'ava') { avaSet(h.data); go('ava'); } else { asdSet(h.data); go('asd'); } }
+function histDel(i) { const a = histLoad(); a.splice(i, 1); localStorage.setItem(HKEY, JSON.stringify(a)); histRender(); }
+let clearArmed = 0;
+function histClear() {
+  if (Date.now() - clearArmed < 4000) { localStorage.removeItem(HKEY); histRender(); toast('削除しました'); clearArmed = 0; }
+  else { clearArmed = Date.now(); toast('もう一度押すとすべて削除します'); }
+}
+
+/* ============ Projected AVA ============ */
+const STAGES = [['rest', '安静'], ['5', '5γ'], ['10', '10γ'], ['15', '15γ'], ['20', '20γ'], ['25', '25γ'], ['30', '30γ']];
+const AVA_F = [['lv', 'LVOT VTI', 'cm'], ['av', 'AV VTI', 'cm'], ['et', 'LVET', 'ms'], ['pg', '平均PG', 'mmHg']];
+(function buildAvaGrid() {
+  let h = '<div></div>' + AVA_F.map(f => `<div class="h"><b>${f[1]}</b>${f[2]}</div>`).join('');
+  STAGES.forEach(s => {
+    h += `<div class="s">${s[1]}</div>` + AVA_F.map(f => `<input type="number" inputmode="decimal" step="0.1" id="a_${s[0]}_${f[0]}" aria-label="${s[1]} ${f[1]}">`).join('');
+  });
+  $('avaGrid').innerHTML = h;
+  $('view-ava').addEventListener('input', avaRender);
+})();
+function avaGet() {
+  const d = { lvot: $('avaLvot').value, bsa: $('avaBsa').value, rows: {} };
+  STAGES.forEach(s => { d.rows[s[0]] = {}; AVA_F.forEach(f => { d.rows[s[0]][f[0]] = $(`a_${s[0]}_${f[0]}`).value; }); });
+  return d;
+}
+function avaSet(d) {
+  $('avaLvot').value = d.lvot || ''; $('avaBsa').value = d.bsa || '';
+  STAGES.forEach(s => AVA_F.forEach(f => { $(`a_${s[0]}_${f[0]}`).value = (d.rows && d.rows[s[0]] && d.rows[s[0]][f[0]]) || ''; }));
+  avaRender();
+}
+function avaClear() { avaSet({ rows: {} }); }
+function avaSample() {
+  avaSet({ lvot: '20', bsa: '1.55', rows: {
+    rest: { lv: '14.0', av: '63', et: '320', pg: '24' }, '5': { lv: '15.2', av: '65', et: '305', pg: '27' },
+    '10': { lv: '16.3', av: '67', et: '290', pg: '30' }, '20': { lv: '17.5', av: '69', et: '270', pg: '34' } } });
+}
+/* 計算本体（画面に依存しない純粋関数） */
+function avaCompute(d) {
+  let lvot = num(d.lvot); const bsa = num(d.bsa);
+  if (lvot == null || lvot <= 0) return { err: 'LVOT径を入力してください。' };
+  const dcm = lvot < 5 ? lvot : lvot / 10;                 // 5未満はcm入力とみなす
+  const csa = Math.PI * Math.pow(dcm / 2, 2);
+  const pts = [];
+  STAGES.forEach(s => {
+    const r = (d.rows || {})[s[0]] || {}; const lv = num(r.lv), av = num(r.av); let et = num(r.et); const pg = num(r.pg);
+    if (lv > 0 && av > 0 && et > 0) {
+      const ets = et < 5 ? et : et / 1000;                    // 5未満は秒入力とみなす
+      const sv = csa * lv;
+      pts.push({ k: s[0], label: s[1], sv, et: ets * 1000, q: sv / ets, ava: sv / av, pg, svi: bsa > 0 ? sv / bsa : null });
+    }
+  });
+  const rest = pts.find(p => p.k === 'rest');
+  if (!rest) return { err: '安静時の LVOT VTI・AV VTI・LVET を入力してください。', csa, pts };
+  const stress = pts.filter(p => p.k !== 'rest');
+  if (!stress.length) return { err: '負荷時の計測値を1段階以上入力してください。', csa, pts, rest };
+  const peak = stress.reduce((a, b) => (b.q > a.q ? b : a));  // 最大流量の段階
+  const dQ = peak.q - rest.q;
+  const res = { csa, dcm, bsa, pts, rest, peak, dQ, qInc: dQ / rest.q * 100, svInc: (peak.sv - rest.sv) / rest.sv * 100 };
+  if (dQ > 0) {
+    const slope = (peak.ava - rest.ava) / dQ;
+    res.simp = { slope, proj: rest.ava + slope * (250 - rest.q) };
+  }
+  if (pts.length >= 3) {
+    const n = pts.length, mx = pts.reduce((s, p) => s + p.q, 0) / n, my = pts.reduce((s, p) => s + p.ava, 0) / n;
+    let sxx = 0, sxy = 0, syy = 0; pts.forEach(p => { sxx += (p.q - mx) ** 2; sxy += (p.q - mx) * (p.ava - my); syy += (p.ava - my) ** 2; });
+    if (sxx > 1e-9) {
+      const slope = sxy / sxx;
+      res.reg = { slope, icpt: my - slope * mx, r2: syy > 1e-12 ? (sxy * sxy) / (sxx * syy) : 1, proj: rest.ava + slope * (250 - rest.q), n };
+    }
+  }
+  res.method = (res.reg && dQ > 0) ? 'reg' : (res.simp ? 'simp' : null);
+  res.main = res.method === 'reg' ? res.reg : res.simp;
+  if (res.main) {
+    res.proj = res.main.proj;
+    res.verdict = res.proj <= 1.0 ? 'true' : 'pseudo';
+    res.lowRel = res.qInc < 15;
+  }
+  return res;
+}
+function avaRender() {
+  const r = avaCompute(avaGet()); const o = $('avaOut');
+  if (r.err) { o.innerHTML = `<div class="verdict na"><div class="lab">Projected AVA</div><div class="why">${esc(r.err)}</div></div>`; return; }
+  let h = '';
+  if (!r.main) {
+    h += `<div class="verdict na"><div class="lab">Projected AVA</div><div class="dx">算出できません</div>
+      <div class="why">負荷で平均経弁流量（Q）が増加していません（${fx(r.rest.q, 0)} → ${fx(r.peak.q, 0)} mL/s）。CTの大動脈弁石灰化スコアなど他の指標で評価してください。</div></div>`;
+  } else {
+    const t = r.verdict === 'true';
+    h += `<div class="verdict ${r.verdict}">
+      <div class="lab">Projected AVA（Q＝250 mL/s時の推定AVA）</div>
+      <div class="val">${fx(r.proj, 2)}<small>cm²</small></div>
+      <div class="dx">${t ? 'True severe AS を支持' : 'Pseudo-severe AS を示唆'}</div>
+      <div class="why">${t ? '流量を正常化しても弁口面積が1.0 cm²以下にとどまる推定です。' : '流量が正常化すれば弁口面積が1.0 cm²を超える推定です。'}
+      （判定基準：≤1.0 cm²＝True severe、＞1.0 cm²＝Pseudo-severe）</div></div>`;
+    if (r.lowRel) h += `<div class="banner warn"><b>⚠ 信頼性が低い結果です</b>Qの増加率が ${fx(r.qInc, 1)}% で15%に届いていません。Projected AVAの推定は不安定になるため、この判定は参考にとどめ、CTの大動脈弁石灰化スコアなど他の指標と合わせて評価してください。</div>`;
+    else h += `<div class="banner ok"><b>Qの増加率は十分です（${fx(r.qInc, 1)}%）</b>15%以上の流量増加が得られており、Projected AVAを算出できる条件を満たしています。</div>`;
+  }
+  const qBad = r.qInc < 15;
+  h += `<div class="kpis">
+    <div class="kpi ${qBad ? 'bad' : 'good'}"><div class="k">Qの増加率（安静 → ${esc(r.peak.label)}）</div><div class="v">${r.qInc >= 0 ? '+' : ''}${fx(r.qInc, 1)}<small>%</small></div><div class="t">${qBad ? '15%未満：信頼性低い' : '15%以上：算出可'}</div></div>
+    <div class="kpi"><div class="k">Q（平均経弁流量）</div><div class="v">${fx(r.rest.q, 0)} → ${fx(r.peak.q, 0)}<small>mL/s</small></div><div class="t" style="color:var(--sub)">${r.peak.q >= 250 ? '負荷時に正常流量へ到達' : '250 mL/sには未到達'}</div></div>
+    <div class="kpi"><div class="k">SVの増加率（flow reserve）</div><div class="v">${r.svInc >= 0 ? '+' : ''}${fx(r.svInc, 1)}<small>%</small></div><div class="t" style="color:var(--sub)">${r.svInc >= 20 ? '20%以上：flow reserveあり' : '20%未満：flow reserveなし'}</div></div>
+    <div class="kpi"><div class="k">AVA（安静 → ${esc(r.peak.label)}）</div><div class="v">${fx(r.rest.ava, 2)} → ${fx(r.peak.ava, 2)}<small>cm²</small></div><div class="t" style="color:var(--sub)">LVOT面積 ${fx(r.csa, 2)} cm²</div></div>
+  </div>`;
+  // 注意事項
+  const notes = [];
+  if (r.main) {
+    if (r.method === 'reg') notes.push(`回帰法（${r.reg.n}点の最小二乗回帰）で算出。傾き ${fx(r.reg.slope * 100, 3)} cm²/100 mL/s、R² ${fx(r.reg.r2, 2)}。${r.simp ? `簡易法（安静と${esc(r.peak.label)}の2点）では ${fx(r.simp.proj, 2)} cm²。` : ''}`);
+    else notes.push(`簡易法（安静と${esc(r.peak.label)}の2点）で算出。傾き ${fx(r.simp.slope * 100, 3)} cm²/100 mL/s。3点以上入力すると回帰法で算出します。`);
+    if (r.reg && r.simp && ((r.reg.proj <= 1.0) !== (r.simp.proj <= 1.0))) notes.push('⚠ 回帰法と簡易法で判定が分かれています（境界例）。計測値を再確認し、他の指標と合わせて判断してください。');
+    if (r.method === 'reg' && r.reg.r2 < 0.7) notes.push('⚠ 回帰直線への当てはまりが良くありません（R² < 0.7）。各段階の計測値を確認してください。');
+    if (r.main.slope < 0) notes.push('⚠ 流量が増えるほどAVAが小さくなる計算になっています。LVOT VTI / AV VTIの計測位置・入力値を確認してください。');
+    if (r.rest.q >= 250) notes.push('安静時の流量がすでに250 mL/s以上です。低流量ではないため、通常は安静時のAVAで評価できます。');
+    if (Math.abs(r.proj - 1.0) <= 0.05) notes.push('Projected AVAが1.0 cm²付近です。計測誤差で判定が変わりうる範囲です。');
+  }
+  const pgP = r.peak.pg, pgR = r.rest.pg;
+  if (pgP != null) {
+    if (pgP >= 40 && r.peak.ava <= 1.0) notes.push(`通常のDSE基準：最大流量時の平均圧較差 ${fx(pgP, 0)} mmHg（≥40）かつAVA ≤1.0 cm² → True severe AS に合致。`);
+    else if (pgP < 40 && r.peak.ava > 1.0) notes.push(`通常のDSE基準：最大流量時の平均圧較差 ${fx(pgP, 0)} mmHg（<40）かつAVA >1.0 cm² → Pseudo-severe AS に合致。`);
+    else notes.push(`通常のDSE基準では不一致（最大流量時の平均圧較差 ${fx(pgP, 0)} mmHg、AVA ${fx(r.peak.ava, 2)} cm²）。このような場合にProjected AVAが役立ちます。`);
+  }
+  if (r.rest.svi != null) notes.push(`安静時SVi ${fx(r.rest.svi, 1)} mL/m²（${r.rest.svi < 35 ? '<35：低流量' : '≥35：低流量ではない'}）。`);
+  if (notes.length) h += `<div class="card"><h2>判定の補足</h2><ul class="flags">${notes.map(n => `<li>${n}</li>`).join('')}</ul></div>`;
+  h += `<div class="card"><h2>AVA と Q の関係</h2>${avaChart(r)}<p class="hint">●実測値、実線＝${r.method === 'reg' ? '回帰直線' : '2点を結ぶ直線'}、破線＝250 mL/sまでの外挿、◆＝Projected AVA。</p></div>`;
+  h += `<div class="card"><h2>段階ごとの計算値</h2><div class="tablewrap"><table class="t"><tr><th>段階</th><th>SV<br>mL</th><th>LVET<br>ms</th><th>Q<br>mL/s</th><th>AVA<br>cm²</th><th>平均PG<br>mmHg</th></tr>
+    ${r.pts.map(p => `<tr class="${p === r.peak ? 'pk' : ''}"><td>${esc(p.label)}${p === r.peak ? ' ★' : ''}</td><td>${fx(p.sv, 1)}</td><td>${fx(p.et, 0)}</td><td>${fx(p.q, 0)}</td><td>${fx(p.ava, 2)}</td><td>${p.pg == null ? '—' : fx(p.pg, 0)}</td></tr>`).join('')}
+    </table></div><p class="hint">★＝Qが最大の段階（増加率と簡易法の計算に使用）。</p>
+    <div class="btns"><button class="btn pri" onclick="avaSave()">履歴に保存</button><button class="btn" onclick="avaCopy()">結果をコピー</button></div></div>`;
+  o.innerHTML = h;
+}
+function avaChart(r) {
+  const W = 340, H = 230, L = 42, R = 14, T = 14, B = 36;
+  const qs = r.pts.map(p => p.q), as = r.pts.map(p => p.ava);
+  if (r.main) as.push(r.proj);
+  let x0 = Math.min(...qs, 250) * 0.85, x1 = Math.max(...qs, 250) * 1.06;
+  let y0 = Math.min(...as, 1.0) - 0.15, y1 = Math.max(...as, 1.0) + 0.15; if (y0 < 0) y0 = 0;
+  const X = q => L + (q - x0) / (x1 - x0) * (W - L - R), Y = a => T + (y1 - a) / (y1 - y0) * (H - T - B);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="AVAと流量Qの散布図" style="max-width:520px;display:block;margin:0 auto;font-family:inherit">`;
+  s += `<rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="#fff" stroke="#cdd6de"/>`;
+  const xt = niceTicks(x0, x1, 5), yt = niceTicks(y0, y1, 5);
+  xt.forEach(v => { s += `<line x1="${X(v)}" y1="${H - B}" x2="${X(v)}" y2="${H - B + 4}" stroke="#8a97a4"/><text x="${X(v)}" y="${H - B + 15}" font-size="10" text-anchor="middle" fill="#5b6b7a">${v}</text>`; });
+  yt.forEach(v => { s += `<line x1="${L - 4}" y1="${Y(v)}" x2="${L}" y2="${Y(v)}" stroke="#8a97a4"/><text x="${L - 6}" y="${Y(v) + 3.5}" font-size="10" text-anchor="end" fill="#5b6b7a">${v.toFixed(1)}</text>`; });
+  s += `<text x="${(L + W - R) / 2}" y="${H - 4}" font-size="10.5" text-anchor="middle" fill="#1b2733">Q（mL/s）</text>`;
+  s += `<text transform="translate(11 ${(T + H - B) / 2}) rotate(-90)" font-size="10.5" text-anchor="middle" fill="#1b2733">AVA（cm²）</text>`;
+  s += `<line x1="${L}" y1="${Y(1)}" x2="${W - R}" y2="${Y(1)}" stroke="#c8322b" stroke-width="1" stroke-dasharray="2 3"/><text x="${L + 4}" y="${Y(1) - 4}" font-size="10" fill="#c8322b">1.0 cm²</text>`;
+  s += `<line x1="${X(250)}" y1="${T}" x2="${X(250)}" y2="${H - B}" stroke="#5b6b7a" stroke-width="1" stroke-dasharray="2 3"/><text x="${X(250) - 4}" y="${T + 11}" font-size="10" text-anchor="end" fill="#5b6b7a">250</text>`;
+  if (r.main) {
+    const f = q => r.rest.ava + r.main.slope * (q - r.rest.q);
+    const qa = Math.min(...qs), qb = Math.max(...qs);
+    s += `<line x1="${X(qa)}" y1="${Y(f(qa))}" x2="${X(qb)}" y2="${Y(f(qb))}" stroke="#16466f" stroke-width="2"/>`;
+    if (qb < 250) s += `<line x1="${X(qb)}" y1="${Y(f(qb))}" x2="${X(250)}" y2="${Y(f(250))}" stroke="#16466f" stroke-width="2" stroke-dasharray="5 4"/>`;
+    const px = X(250), py = Y(r.proj), c = r.verdict === 'true' ? '#c8322b' : '#1d5fa8';
+    s += `<path d="M${px} ${py - 7} L${px + 7} ${py} L${px} ${py + 7} L${px - 7} ${py} Z" fill="${c}" stroke="#fff" stroke-width="1.5"/>`;
+    s += `<text x="${px - 10}" y="${py + (r.proj > 1 ? -9 : 17)}" font-size="11" font-weight="700" text-anchor="end" fill="${c}">${r.proj.toFixed(2)}</text>`;
+  }
+  r.pts.forEach(p => { s += `<circle cx="${X(p.q)}" cy="${Y(p.ava)}" r="4.5" fill="#16466f" stroke="#fff" stroke-width="1.5"/><text x="${X(p.q)}" y="${Y(p.ava) + 15}" font-size="9.5" text-anchor="middle" fill="#16466f">${esc(p.label)}</text>`; });
+  return s + '</svg>';
+}
+function niceTicks(a, b, n) {
+  const span = b - a, raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), nr = raw / mag;
+  const step = (nr < 1.5 ? 1 : nr < 3 ? 2 : nr < 7 ? 5 : 10) * mag; const out = [];
+  for (let v = Math.ceil(a / step) * step; v <= b + 1e-9; v += step) out.push(Math.round(v * 1000) / 1000);
+  return out;
+}
+function avaText(r) {
+  if (!r.main) return `DSE：Q ${fx(r.rest.q, 0)}→${fx(r.peak.q, 0)} mL/s。流量増加なくProjected AVA算出不可。`;
+  return `DSE（安静→${r.peak.label}）：Q ${fx(r.rest.q, 0)}→${fx(r.peak.q, 0)} mL/s（${r.qInc >= 0 ? '+' : ''}${fx(r.qInc, 1)}%）、SV ${fx(r.rest.sv, 0)}→${fx(r.peak.sv, 0)} mL（${r.svInc >= 0 ? '+' : ''}${fx(r.svInc, 1)}%）、AVA ${fx(r.rest.ava, 2)}→${fx(r.peak.ava, 2)} cm²。` +
+    `Projected AVA ${fx(r.proj, 2)} cm²（${r.method === 'reg' ? '回帰法 ' + r.reg.n + '点' : '簡易法'}）→ ${r.verdict === 'true' ? 'True severe AS を支持' : 'Pseudo-severe AS を示唆'}。` +
+    (r.lowRel ? 'ただしQ増加率15%未満のため信頼性は低い。' : '');
+}
+function avaSave() {
+  const d = avaGet(), r = avaCompute(d); if (r.err) { toast('入力が不足しています'); return; }
+  histPush({ type: 'ava', ts: Date.now(), data: d, title: r.main ? `AVAproj ${fx(r.proj, 2)} cm²・${r.verdict === 'true' ? 'True severe' : 'Pseudo-severe'}${r.lowRel ? '（信頼性低）' : ''}` : 'AVAproj 算出不可' });
+}
+function avaCopy() {
+  const r = avaCompute(avaGet()); if (r.err) return; const t = avaText(r);
+  const done = () => toast('コピーしました');
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done).catch(() => fallbackCopy(t, done)); else fallbackCopy(t, done);
+}
+function fallbackCopy(t, done) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('コピーできませんでした'); } ta.remove(); }
+
+/* ============ ASD リムシェーマ ============ */
+const D2R = Math.PI / 180;
+const RIM_MIN = 5;                 // これ未満を赤で強調
+const CIRC = ['', '①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'];
+/* dir：右房側en face図での方向（0°＝前方/右、90°＝頭側/上） */
+const RIMS = [
+  { k: 'post', n: 1, jp: '心房後壁', en: 'Posterior', dir: 185 },
+  { k: 'ao',   n: 2, jp: '大動脈（バルサルバ）', en: 'Ao', dir: 4 },
+  { k: 'sup',  n: 3, jp: '心房前上壁・左房天井', en: 'Superior', dir: 66 },
+  { k: 'ivc',  n: 4, jp: '下大静脈', en: 'IVC', dir: -98 },
+  { k: 'svc',  n: 5, jp: '上大静脈', en: 'SVC', dir: 98 },
+  { k: 'cs',   n: 6, jp: '冠静脈洞', en: 'CS', dir: -68 },
+  { k: 'rupv', n: 7, jp: '右上肺静脈', en: 'RUPV', dir: 142 },
+  { k: 'avv',  n: 8, jp: '房室弁', en: 'AVV', dir: -36 },
+];
+const C_OK = '#0b6e8a', C_BAD = '#d92d20', C_NA = '#8a97a4', C_GAP = '#6d3fd1', C_DEF = '#5fd068', C_DEFS = '#1c6b2a', C_INK = '#222b33';
+const ASD0 = () => ({ id: '', date: '', memo: '', L: '', S: '', rot: 90, rims: {}, from: {}, subs: [] });
+let asd = ASD0();
+(function buildRimGrid() {
+  $('rimGrid').innerHTML = RIMS.map(r => `<div class="rim-in" id="rimbox_${r.k}"><label class="f" for="rim_${r.k}"><b>${CIRC[r.n]}</b>${r.jp}<br><span style="font-size:11px">${r.en}</span></label>
+    <input id="rim_${r.k}" type="number" inputmode="decimal" step="0.1" min="0" placeholder="mm">
+    <select id="from_${r.k}" class="fromsel" aria-label="${r.jp}リムの計測元"></select></div>`).join('');
+  $('view-asd').addEventListener('input', asdRead);
+  $('asdDate').value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+})();
+function asdRead() {
+  asd.id = $('asdId').value; asd.date = $('asdDate').value; asd.memo = $('asdMemo').value;
+  asd.L = $('asdL').value; asd.S = $('asdS').value; asd.rot = +$('asdRot').value; $('asdRotO').textContent = asd.rot + '°';
+  RIMS.forEach(r => { asd.rims[r.k] = $('rim_' + r.k).value; asd.from[r.k] = $('from_' + r.k).value || 'auto'; });
+  asd.subs.forEach((s, i) => { ['L', 'S', 'gap'].forEach(f => { const e = $(`sub${i}_${f}`); if (e) s[f] = e.value; }); ['ang', 'rot'].forEach(f => { const e = $(`sub${i}_${f}`); if (e) { s[f] = +e.value; $(`sub${i}_${f}O`).textContent = s[f] + '°'; } }); });
+  asdRender();
+}
+function asdSet(d) {
+  asd = JSON.parse(JSON.stringify(Object.assign(ASD0(), d)));
+  $('asdId').value = asd.id; $('asdDate').value = asd.date; $('asdMemo').value = asd.memo;
+  $('asdL').value = asd.L; $('asdS').value = asd.S; $('asdRot').value = asd.rot; $('asdRotO').textContent = asd.rot + '°';
+  RIMS.forEach(r => { $('rim_' + r.k).value = asd.rims[r.k] || ''; });
+  asdSubUI(); asdRender();
+}
+function asdClear() { const date = $('asdDate').value; asdSet({ date }); }
+function asdSample() {
+  asdSet({ id: 'SAMPLE', date: $('asdDate').value, memo: '多孔性ASD（サンプル）', L: '15', S: '14', rot: 90,
+    rims: { post: '5', ao: '2', sup: '8', ivc: '3', svc: '12', cs: '9', rupv: '3', avv: '4' },
+    subs: [{ L: '7', S: '7', ang: 225, gap: '5', rot: 0 }, { L: '9', S: '4', ang: 275, gap: '1', rot: 0 }], from: { rupv: 'm' } });
+}
+function asdAddSub() {
+  if (asd.subs.length >= 2) return;
+  asd.subs.push({ L: '6', S: '6', ang: asd.subs.length ? 300 : 215, gap: '5', rot: 0 });
+  asdSubUI(); asdRender();
+}
+function asdDelSub(i) { asd.subs.splice(i, 1); RIMS.forEach(r => { asd.from[r.k] = 'auto'; }); asdSubUI(); asdRender(); }
+function asdSubUI() {
+  $('subList').innerHTML = asd.subs.map((s, i) => `<div class="subbox"><div class="hd"><span>副孔${CIRC[i + 1]}</span><button class="btn ghost sm" onclick="asdDelSub(${i})">削除</button></div>
+    <div class="row3">
+      <div><label class="f" for="sub${i}_L">長径 mm</label><input id="sub${i}_L" type="number" inputmode="decimal" step="0.1" value="${esc(s.L)}"></div>
+      <div><label class="f" for="sub${i}_S">短径 mm</label><input id="sub${i}_S" type="number" inputmode="decimal" step="0.1" value="${esc(s.S)}"></div>
+      <div><label class="f" for="sub${i}_gap">主孔との距離 mm</label><input id="sub${i}_gap" type="number" inputmode="decimal" step="0.1" min="0" value="${esc(s.gap)}"></div>
+    </div>
+    <label class="f" style="margin-top:6px" for="sub${i}_ang">主孔から見た方向（0°前方・90°頭側・180°後方・270°尾側）</label>
+    <div class="sld"><input id="sub${i}_ang" type="range" min="0" max="355" step="5" value="${s.ang}"><output id="sub${i}_angO">${s.ang}°</output></div>
+    <label class="f" for="sub${i}_rot">長軸の向き</label>
+    <div class="sld"><input id="sub${i}_rot" type="range" min="0" max="175" step="5" value="${s.rot}"><output id="sub${i}_rotO">${s.rot}°</output></div></div>`).join('');
+  $('btnAddSub').style.display = asd.subs.length >= 2 ? 'none' : '';
+  RIMS.forEach(r => { const sel = $('from_' + r.k); let cur = asd.from[r.k] || 'auto';
+    if (cur.startsWith('s') && +cur.slice(1) >= asd.subs.length) cur = asd.from[r.k] = 'auto';
+    sel.innerHTML = '<option value="auto">計測元：自動</option><option value="m">主孔から</option>' + asd.subs.map((s, i) => `<option value="s${i}">副孔${CIRC[i + 1]}から</option>`).join('');
+    sel.value = cur; sel.style.display = asd.subs.length ? '' : 'none'; });
+}
+
+/* ---- 幾何 ---- */
+const edgeR = (e, th) => (e.a * e.b) / Math.hypot(e.b * Math.cos(th - e.rot), e.a * Math.sin(th - e.rot));
+function rayHit(e, C, th) {           // Cから方向thへ伸ばした半直線が楕円eと交わる最遠距離（なければ0）
+  const c = Math.cos(-e.rot), s = Math.sin(-e.rot), dx = C.x - e.cx, dy = C.y - e.cy;
+  const px = dx * c - dy * s, py = dx * s + dy * c, ux = Math.cos(th), uy = Math.sin(th), qx = ux * c - uy * s, qy = ux * s + uy * c;
+  const A = qx * qx / (e.a * e.a) + qy * qy / (e.b * e.b), B = 2 * (px * qx / (e.a * e.a) + py * qy / (e.b * e.b)), Cc = px * px / (e.a * e.a) + py * py / (e.b * e.b) - 1;
+  const D = B * B - 4 * A * Cc; if (D < 0) return 0; const t = (-B + Math.sqrt(D)) / (2 * A); return t > 0 ? t : 0;
+}
+function asdGeom(st) {
+  const L = num(st.L), S = num(st.S);
+  const hasMain = L > 0;
+  const a0 = (hasMain ? L : 15) / 2, b0 = ((S > 0 ? S : (hasMain ? L : 14))) / 2;
+  const main = { cx: 0, cy: 0, a: Math.max(a0, b0), b: Math.min(a0, b0), rot: st.rot * D2R, name: '主孔', L: hasMain ? Math.max(L, S || L) : null, S: hasMain ? Math.min(L, S || L) : null, ghost: !hasMain };
+  const defs = [main];
+  (st.subs || []).forEach((s, i) => {
+    const l = num(s.L), sh = num(s.S); if (!(l > 0)) return;
+    const a = Math.max(l, sh > 0 ? sh : l) / 2, b = Math.min(l, sh > 0 ? sh : l) / 2, th = s.ang * D2R, gap = Math.max(0, num(s.gap) || 0);
+    const e = { a, b, rot: s.rot * D2R, name: '副孔' + CIRC[i + 1], L: a * 2, S: b * 2, idx: i, ang: th, gap };
+    const dist = edgeR(main, th) + gap + edgeR(e, th + Math.PI);
+    e.cx = dist * Math.cos(th); e.cy = dist * Math.sin(th);
+    e.g1 = { x: edgeR(main, th) * Math.cos(th), y: edgeR(main, th) * Math.sin(th) };
+    e.g2 = { x: (edgeR(main, th) + gap) * Math.cos(th), y: (edgeR(main, th) + gap) * Math.sin(th) };
+    defs.push(e);
+  });
+  const CS_D = 8;
+  const rims = RIMS.map(r => {
+    const th = r.dir * D2R, ux = Math.cos(th), uy = Math.sin(th);
+    let best = null, bp = -1e9;
+    const fr = (st.from || {})[r.k] || 'auto';
+    const forced = fr === 'm' ? main : (fr[0] === 's' ? defs.find(e => e.idx === +fr.slice(1)) : null);
+    if (forced) best = { e: forced, er: edgeR(forced, th) };
+    else defs.forEach(e => { const er = edgeR(e, th), p = e.cx * ux + e.cy * uy + er; if (p > bp) { bp = p; best = { e, er }; } });
+    const v = num(st.rims[r.k]); const known = v != null && v >= 0; const len = known ? v : 8;
+    const Sx = best.e.cx + best.er * ux, Sy = best.e.cy + best.er * uy;
+    const P = { x: Sx + len * ux, y: Sy + len * uy };
+    const extra = r.k === 'cs' ? CS_D + 2 : 0;
+    return Object.assign({}, r, { th, ux, uy, v: known ? v : null, known, S: { x: Sx, y: Sy }, P, B: { x: P.x + extra * ux, y: P.y + extra * uy }, from: best.e.name });
+  });
+  const C = { x: rims.reduce((s, r) => s + r.B.x, 0) / 8, y: rims.reduce((s, r) => s + r.B.y, 0) / 8 };
+  rims.forEach(r => { r.al = Math.atan2(r.B.y - C.y, r.B.x - C.x); r.rad = Math.hypot(r.B.x - C.x, r.B.y - C.y); });
+  // 極座標での周期的・単調3次補間
+  const cp = rims.map(r => ({ a: r.al, r: r.rad })).sort((p, q) => p.a - q.a); const n = cp.length;
+  const A = i => cp[(i % n + n) % n].a + Math.floor(i / n) * 2 * Math.PI, Rr = i => cp[(i % n + n) % n].r;
+  const sec = i => (Rr(i + 1) - Rr(i)) / Math.max(1e-6, A(i + 1) - A(i));
+  const tan = i => { const d0 = sec(i - 1), d1 = sec(i); return d0 * d1 <= 0 ? 0 : 2 * d0 * d1 / (d0 + d1); };
+  function Rinterp(th) {
+    let t = th; while (t < cp[0].a) t += 2 * Math.PI; while (t >= cp[0].a + 2 * Math.PI) t -= 2 * Math.PI;
+    let i = 0; while (i < n - 1 && A(i + 1) <= t) i++;
+    const h = A(i + 1) - A(i), s = (t - A(i)) / h, m0 = tan(i) * h, m1 = tan(i + 1) * h, r0 = Rr(i), r1 = Rr(i + 1);
+    const s2 = s * s, s3 = s2 * s;
+    return (2 * s3 - 3 * s2 + 1) * r0 + (s3 - 2 * s2 + s) * m0 + (-2 * s3 + 3 * s2) * r1 + (s3 - s2) * m1;
+  }
+  const Rb = th => { let r = Rinterp(th); defs.forEach(e => { r = Math.max(r, rayHit(e, C, th)); }); return Math.max(r, 1); };
+  const pt = th => { const r = Rb(th); return { x: C.x + r * Math.cos(th), y: C.y + r * Math.sin(th) }; };
+  let maxRad = 0; for (let d = 0; d < 360; d += 2) maxRad = Math.max(maxRad, Rb(d * D2R));
+  return { defs, main, rims, C, Rb, pt, maxRad, CS_D, by: Object.fromEntries(rims.map(r => [r.k, r])) };
+}
+/* ---- SVG描画 ---- */
+function asdSVG(st, opt) {
+  opt = opt || {};
+  const g = asdGeom(st), C = g.C, AO_R = 12;
+  let m = opt.frozen ? opt.frozen.m : Math.max(g.maxRad / 0.56, (g.by.ao.rad + 2 * AO_R) / 0.9, 34);
+  const vc = opt.frozen ? opt.frozen.c : C;
+  const u = m / 100, f = v => (Math.round(v * 100) / 100);
+  const X = x => f(x), Y = y => f(-y);
+  const capH = opt.caption ? 14 * u : 0;
+  const vb = [vc.x - m, -vc.y - m - capH, 2 * m, 2 * m + capH];
+  const o = [];
+  const FONT = '-apple-system,BlinkMacSystemFont,Hiragino Sans,Noto Sans JP,Yu Gothic,Meiryo,sans-serif';
+  const text = (x, y, s, p) => { p = p || {}; const sz = (p.size || 5.6) * u;
+    o.push(`<text x="${X(x)}" y="${f(-y + sz * 0.35)}" font-size="${f(sz)}" text-anchor="${p.anchor || 'middle'}" fill="${p.fill || C_INK}" font-weight="${p.bold ? 700 : 500}" stroke="#fff" stroke-width="${f(sz * 0.3)}" stroke-linejoin="round" paint-order="stroke">${esc(s)}</text>`); };
+  const line = (a, b, col, w, dash) => o.push(`<line x1="${X(a.x)}" y1="${Y(a.y)}" x2="${X(b.x)}" y2="${Y(b.y)}" stroke="${col}" stroke-width="${f(w * u)}" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash.map(d => f(d * u)).join(' ')}"` : ''}/>`);
+  const poly = pts => pts.map((p, i) => (i ? 'L' : 'M') + X(p.x) + ' ' + Y(p.y)).join(' ');
+  const inR = (t, a, w) => { let d = t - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return Math.abs(d) <= w; };
+  const svc = g.by.svc, ivc = g.by.ivc, avv = g.by.avv, ao = g.by.ao, cs = g.by.cs, rupv = g.by.rupv;
+  const gapW = r => Math.min(26 * D2R, Math.max(9 * D2R, Math.asin(Math.min(0.95, 8.5 / r.rad))));
+  const wS = gapW(svc), wI = gapW(ivc), wT = 21 * D2R;
+  const TUBE = 24 * u;
+  o.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.map(f).join(' ')}"${opt.px ? ` width="${opt.px}" height="${Math.round(opt.px * vb[3] / vb[2])}"` : ''} font-family="${FONT}" role="img" aria-label="ASDリムシェーマ" pointer-events="none">`);
+  o.push(`<rect x="${f(vb[0])}" y="${f(vb[1])}" width="${f(vb[2])}" height="${f(vb[3])}" fill="#ffffff"/>`);
+  if (opt.caption) { const cap = ['ASD リムシェーマ', st.id ? 'ID: ' + st.id : '', st.date || ''].filter(Boolean).join('　');
+    o.push(`<text x="${f(vb[0] + 5 * u)}" y="${f(vb[1] + 9.5 * u)}" font-size="${f(6 * u)}" font-weight="700" fill="${C_INK}">${esc(cap)}</text>`); }
+  // 背面の構造：RUPV（破線2本）とAo（破線円）
+  { const nx = -rupv.uy, ny = rupv.ux, hw = 4.2; [-1, 1].forEach(sg => line({ x: rupv.P.x + sg * hw * nx - rupv.ux * 3 * u, y: rupv.P.y + sg * hw * ny - rupv.uy * 3 * u }, { x: rupv.P.x + sg * hw * nx + rupv.ux * 20 * u, y: rupv.P.y + sg * hw * ny + rupv.uy * 20 * u }, C_INK, 0.9, [3, 2.4])); }
+  const aoC = { x: ao.P.x + ao.ux * AO_R, y: ao.P.y + ao.uy * AO_R };
+  o.push(`<circle cx="${X(aoC.x)}" cy="${Y(aoC.y)}" r="${f(AO_R)}" fill="#fbeeee" stroke="${C_INK}" stroke-width="${f(0.9 * u)}" stroke-dasharray="${f(3 * u)} ${f(2.4 * u)}"/>`);
+  // 右房（中隔面）の塗りと輪郭
+  const all = []; for (let d = 0; d < 360; d += 0.5) all.push(g.pt(d * D2R));
+  const tube = r => { const w = r === svc ? wS : wI; const G1 = g.pt(r.al - w), G2 = g.pt(r.al + w);
+    const d1 = G1.x * r.ux + G1.y * r.uy, d2 = G2.x * r.ux + G2.y * r.uy, D = Math.max(d1, d2) + TUBE;   // 筒の端をそろえる
+    const arc = []; for (let i = 0; i <= 16; i++) arc.push(g.pt(r.al - w + 2 * w * i / 16));
+    return { G1, G2, arc, E1: { x: G1.x + r.ux * (D - d1), y: G1.y + r.uy * (D - d1) }, E2: { x: G2.x + r.ux * (D - d2), y: G2.y + r.uy * (D - d2) } }; };
+  const tS = tube(svc), tI = tube(ivc);
+  const FILL = '#fff9f4';
+  [tS, tI].forEach(t => o.push(`<path d="${poly(t.arc.concat([t.E2, t.E1]))} Z" fill="${FILL}"/>`));
+  o.push(`<path d="${poly(all)} Z" fill="${FILL}"/>`);
+  // 壁（SVC/IVC開口部とTV部を除く）
+  let run = []; const flush = () => { if (run.length > 1) o.push(`<path d="${poly(run)}" fill="none" stroke="${C_INK}" stroke-width="${f(1.3 * u)}" stroke-linejoin="round" stroke-linecap="round"/>`); run = []; };
+  let startD = Math.round((svc.al + wS) / D2R * 2) / 2 + 0.5;
+  for (let k = 0; k <= 720; k++) { const th = (startD + k * 0.5) * D2R;
+    if (inR(th, svc.al, wS) || inR(th, ivc.al, wI) || inR(th, avv.al, wT)) flush(); else run.push(g.pt(th)); }
+  flush();
+  [tS, tI].forEach(t => { line(t.G1, t.E1, C_INK, 1.3); line(t.G2, t.E2, C_INK, 1.3); });
+  // 房室弁（弁尖のスカラップ）
+  { const N = 5, pts = []; for (let i = 0; i <= N; i++) pts.push(g.pt(avv.al - wT + (2 * wT) * i / N));
+    let d = `M${X(pts[0].x)} ${Y(pts[0].y)}`;
+    for (let i = 0; i < N; i++) { const p = pts[i], q = pts[i + 1], mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2, ch = Math.hypot(q.x - p.x, q.y - p.y);
+      let nx = mx - C.x, ny = my - C.y; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
+      d += ` Q${X(mx + nx * ch * 0.9)} ${Y(my + ny * ch * 0.9)} ${X(q.x)} ${Y(q.y)}`; }
+    o.push(`<path d="${d}" fill="none" stroke="${C_INK}" stroke-width="${f(1.1 * u)}" stroke-linejoin="round" stroke-linecap="round"/>`); }
+  // 冠静脈洞
+  const csC = { x: cs.P.x + cs.ux * g.CS_D / 2, y: cs.P.y + cs.uy * g.CS_D / 2 };
+  o.push(`<circle cx="${X(csC.x)}" cy="${Y(csC.y)}" r="${f(g.CS_D / 2)}" fill="#fff" stroke="${C_INK}" stroke-width="${f(1.1 * u)}"/>`);
+  // 欠損孔
+  g.defs.forEach(e => {
+    const attr = e.idx != null ? ` data-sub="${e.idx}" pointer-events="all" style="cursor:grab;touch-action:none"` : '';
+    o.push(`<ellipse${attr} cx="${X(e.cx)}" cy="${Y(e.cy)}" rx="${f(e.a)}" ry="${f(e.b)}" transform="rotate(${f(-e.rot / D2R)} ${X(e.cx)} ${Y(e.cy)})" fill="${e.ghost ? '#e8ecef' : C_DEF}" stroke="${e.ghost ? C_NA : C_DEFS}" stroke-width="${f(1.2 * u)}"${e.ghost ? ` stroke-dasharray="${f(2.5 * u)} ${f(2 * u)}"` : ''}/>`);
+  });
+  // 矢印
+  const arrow = (a, b, col, w) => { const len = Math.hypot(b.x - a.x, b.y - a.y), hd = 2.8 * u;
+    if (len < 1e-6) return; const ux = (b.x - a.x) / len, uy = (b.y - a.y) / len, nx = -uy, ny = ux;
+    if (len < hd * 2.6) { line(a, b, col, w * 1.5); [a, b].forEach(p => line({ x: p.x + nx * 1.6 * u, y: p.y + ny * 1.6 * u }, { x: p.x - nx * 1.6 * u, y: p.y - ny * 1.6 * u }, col, w)); return; }
+    line({ x: a.x + ux * hd * 0.8, y: a.y + uy * hd * 0.8 }, { x: b.x - ux * hd * 0.8, y: b.y - uy * hd * 0.8 }, col, w);
+    [[a, 1], [b, -1]].forEach(([p, s]) => o.push(`<path d="M${X(p.x)} ${Y(p.y)} L${X(p.x + s * ux * hd + nx * hd * 0.5)} ${Y(p.y + s * uy * hd + ny * hd * 0.5)} L${X(p.x + s * ux * hd - nx * hd * 0.5)} ${Y(p.y + s * uy * hd - ny * hd * 0.5)} Z" fill="${col}"/>`)); };
+  const rimCol = r => !r.known ? C_NA : (r.v < RIM_MIN ? C_BAD : C_OK);
+  g.rims.forEach(r => { const col = rimCol(r);
+    if (!r.known) line(r.S, r.P, col, 0.9, [1.6, 1.8]);
+    else if (r.v === 0) { const s = 2.2 * u; line({ x: r.S.x - s, y: r.S.y - s }, { x: r.S.x + s, y: r.S.y + s }, col, 1.3); line({ x: r.S.x - s, y: r.S.y + s }, { x: r.S.x + s, y: r.S.y - s }, col, 1.3); }
+    else arrow(r.S, r.P, col, r.v < RIM_MIN ? 1.3 : 1.0); });
+  // 孔間距離
+  g.defs.filter(e => e.idx != null).forEach(e => { arrow(e.g1, e.g2, C_GAP, 1.0);
+    const mx = (e.g1.x + e.g2.x) / 2, my = (e.g1.y + e.g2.y) / 2, nx = -Math.sin(e.ang), ny = Math.cos(e.ang), sg = nx < 0 ? 1 : -1;
+    text(mx + sg * nx * 7.5 * u, my + sg * ny * 7.5 * u, fmtMM(e.gap) + ' mm', { size: 5, fill: C_GAP, bold: true }); });
+  // 欠損孔ラベル
+  g.defs.forEach(e => { if (e.ghost) { text(e.cx, e.cy, '主孔（径未入力）', { size: 4.2, fill: C_NA }); return; }
+    const dim = (Math.abs(e.L - e.S) < 0.05 ? fmtMM(e.L) : fmtMM(e.L) + '×' + fmtMM(e.S)) + ' mm';
+    const wAvail = 2 * edgeR(e, 0) / u, vAvail = 2 * edgeR(e, Math.PI / 2) / u, ink = '#0f3d18';
+    const sz2 = Math.min(5.6, wAvail * 0.9 / Math.max(e.name.length * 1.02, dim.length * 0.64), vAvail / 2.5);
+    if (sz2 >= 3.1) { text(e.cx, e.cy + sz2 * 0.62 * u, e.name, { size: sz2, bold: true, fill: ink }); text(e.cx, e.cy - sz2 * 0.62 * u, dim, { size: sz2, bold: true, fill: ink }); }
+    else text(e.cx, e.cy, e.name + ' ' + dim, { size: Math.max(3.4, Math.min(5, wAvail * 0.95 / (e.name.length * 1.02 + 0.4 + dim.length * 0.58))), bold: true, fill: ink }); });
+  // 構造物ラベル（名称＋リム径）
+  const lab = (r, q, anchor) => { const col = rimCol(r);
+    text(q.x, q.y + 3.4 * u, CIRC[r.n] + r.en, { size: 5.2, anchor, fill: C_INK });
+    text(q.x, q.y - 3.6 * u, r.known ? fmtMM(r.v) + ' mm' : '— mm', { size: 6.2, anchor, fill: col, bold: true }); };
+  g.rims.forEach(r => {
+    if (r.k === 'svc' || r.k === 'ivc') { const t = r.k === 'svc' ? tS : tI; lab(r, { x: (t.E1.x + t.E2.x) / 2 + r.ux * 9 * u, y: (t.E1.y + t.E2.y) / 2 + r.uy * 9 * u }, 'middle'); }
+    else if (r.k === 'ao') lab(r, { x: aoC.x + r.ux * 3 * u, y: aoC.y + r.uy * 3 * u }, 'middle');
+    else if (r.k === 'rupv') lab(r, { x: r.P.x + r.ux * 23 * u, y: r.P.y + r.uy * 23 * u + 4 * u }, 'end');
+    else { const off = r.k === 'avv' ? 11 : 7; const anchor = r.ux > 0.25 ? 'start' : (r.ux < -0.25 ? 'end' : 'middle');
+      lab(r, { x: r.B.x + r.ux * off * u, y: r.B.y + r.uy * (off + (anchor === 'middle' ? 4 : 0)) * u }, anchor); }
+  });
+  text(csC.x, csC.y, 'CS', { size: Math.min(4.2, g.CS_D / u * 0.42), fill: C_INK });
+  // スケールバーと方位
+  { const x0 = vb[0] + 6 * u, yb = -(vb[1] + vb[3]) + 8 * u;
+    line({ x: x0, y: yb }, { x: x0 + 10, y: yb }, C_INK, 1.1); line({ x: x0, y: yb - 1.5 * u }, { x: x0, y: yb + 1.5 * u }, C_INK, 1.1); line({ x: x0 + 10, y: yb - 1.5 * u }, { x: x0 + 10, y: yb + 1.5 * u }, C_INK, 1.1);
+    text(x0 + 5, yb + 5 * u, '10 mm', { size: 4.4 });
+    text(vb[0] + vb[2] - 5 * u, yb, '右房側から見た図（上：頭側　右：前方）', { size: 3.9, anchor: 'end', fill: '#5b6b7a' }); }
+  o.push('</svg>');
+  return { svg: o.join(''), geom: g, frozen: { m, c: vc } };
+}
+const fmtMM = v => (Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1));
+
+let lastFrozen = null, drag = null;
+function asdRender() {
+  const r = asdSVG(asd, drag ? { frozen: drag.frozen } : {});
+  lastFrozen = r.frozen;
+  $('asdStage').innerHTML = r.svg;
+  RIMS.forEach(x => { const v = num(asd.rims[x.k]); $('rimbox_' + x.k).classList.toggle('bad', v != null && v < RIM_MIN); });
+  $('asdSummary').innerHTML = asdSummaryHTML(r.geom);
+}
+function asdFlags(g) {
+  const fl = [], L = g.main.L;
+  const maxD = Math.max(...g.defs.filter(e => !e.ghost).map(e => e.L), 0);
+  if (!L) fl.push({ t: 'info', s: '主孔の径が未入力です。' });
+  const unk = g.rims.filter(r => !r.known);
+  if (unk.length) fl.push({ t: 'info', s: `未計測のリム：${unk.map(r => CIRC[r.n] + r.jp).join('、')}` });
+  const bad = g.rims.filter(r => r.known && r.v < RIM_MIN);
+  const badNonAo = bad.filter(r => r.k !== 'ao'), badAo = bad.find(r => r.k === 'ao');
+  if (badNonAo.length) fl.push({ t: 'danger', s: `大動脈側以外で5 mm未満のリム：${badNonAo.map(r => `${CIRC[r.n]}${r.jp} ${fmtMM(r.v)} mm`).join('、')} → 閉鎖栓脱落のリスクがあり、経皮的閉鎖の適応は慎重に判断。` });
+  if (badAo) fl.push({ t: 'warn', s: `大動脈リム ${fmtMM(badAo.v)} mm（5 mm未満）→ 閉鎖栓と周囲構造の干渉によるerosionに注意。` });
+  if (!bad.length && !unk.length) fl.push({ t: 'ok', s: '8か所すべてのリムが5 mm以上です。' });
+  if (maxD > 38) fl.push({ t: 'warn', s: `最大欠損孔径 ${fmtMM(maxD)} mm：38 mmを超えており、使用デバイスのサイズ上限を確認。` });
+  if (g.defs.length > 1) fl.push({ t: 'info', s: `多孔性（${g.defs.length}孔）：${g.defs.filter(e => e.idx != null).map(e => `主孔–${e.name} 間 ${fmtMM(e.gap)} mm`).join('、')}` });
+  return fl;
+}
+function asdSummaryHTML(g) {
+  const fl = asdFlags(g);
+  const mark = { danger: '🔴', warn: '🟠', ok: '🟢', info: 'ℹ️' };
+  let h = `<ul class="flags" style="list-style:none;padding-left:0">${fl.map(x => `<li>${mark[x.t]} ${esc(x.s)}</li>`).join('')}</ul>`;
+  h += `<div class="tablewrap" style="margin-top:8px"><table class="t"><tr><th>リム</th><th>径 mm</th><th>計測元</th></tr>${g.rims.map(r => `<tr><td>${CIRC[r.n]} ${r.jp}</td><td style="${r.known && r.v < RIM_MIN ? 'color:var(--danger);font-weight:700' : ''}">${r.known ? fmtMM(r.v) : '—'}</td><td>${g.defs.length > 1 ? esc(r.from) : '主孔'}</td></tr>`).join('')}</table></div>`;
+  h += '<p class="hint">「計測元」は、図の上でそのリムの起点になっている欠損孔です。リムの判定は補助表示であり、適応は心エコー所見全体で判断してください。</p>';
+  return h;
+}
+/* 副孔のドラッグ */
+(function dragInit() {
+  const st = $('asdStage');
+  const toUser = ev => { const svg = st.querySelector('svg'); const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()); return { x: q.x, y: -q.y }; };
+  st.addEventListener('pointerdown', ev => { const t = ev.target.closest && ev.target.closest('[data-sub]'); if (!t) return;
+    ev.preventDefault(); const i = +t.getAttribute('data-sub'); const g = asdGeom(asd); const e = g.defs.find(d => d.idx === i); const p = toUser(ev);
+    drag = { i, frozen: lastFrozen, off: { x: e.cx - p.x, y: e.cy - p.y }, id: ev.pointerId }; try { st.setPointerCapture(ev.pointerId); } catch (x) {} });
+  st.addEventListener('pointermove', ev => { if (!drag || ev.pointerId !== drag.id) return; ev.preventDefault();
+    const p = toUser(ev), cx = p.x + drag.off.x, cy = p.y + drag.off.y, s = asd.subs[drag.i]; if (!s) return;
+    const g = asdGeom(asd), main = g.main, e = g.defs.find(d => d.idx === drag.i); if (!e) return;
+    let th = Math.atan2(cy, cx); let deg = Math.round(th / D2R / 5) * 5; if (deg < 0) deg += 360; if (deg >= 360) deg -= 360; th = deg * D2R;
+    const gap = Math.max(0, Math.hypot(cx, cy) - edgeR(main, th) - edgeR(e, th + Math.PI));
+    s.ang = deg; s.gap = String(Math.round(gap * 2) / 2);
+    const a = $(`sub${drag.i}_ang`), b = $(`sub${drag.i}_gap`); if (a) { a.value = deg; $(`sub${drag.i}_angO`).textContent = deg + '°'; } if (b) b.value = s.gap;
+    asdRender(); });
+  const end = ev => { if (!drag) return; drag = null; asdRender(); };
+  st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end);
+})();
+function asdTitle() { const g = asdGeom(asd); const d = g.main.L ? `${fmtMM(g.main.L)}×${fmtMM(g.main.S)} mm` : '径未入力'; return `ASD ${d}${g.defs.length > 1 ? '・多孔' : ''}${asd.id ? '（' + asd.id + '）' : ''}`; }
+function asdSave() { histPush({ type: 'asd', ts: Date.now(), data: JSON.parse(JSON.stringify(asd)), title: asdTitle() }); }
+function asdFileName(ext) { return ('ASD_schema_' + (asd.id || 'case') + '_' + (asd.date || '')).replace(/[^\w\-一-龠ぁ-んァ-ヶ]+/g, '_').replace(/_+$/, '') + '.' + ext; }
+async function asdPNG() {
+  try {
+    const px = 1800, r = asdSVG(asd, { caption: true, px });
+    const url = URL.createObjectURL(new Blob([r.svg], { type: 'image/svg+xml;charset=utf-8' }));
+    const img = new Image(); await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+    const cv = document.createElement('canvas'); cv.width = img.naturalWidth || px; cv.height = img.naturalHeight || px;
+    const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+    const blob = await new Promise(res => cv.toBlob(res, 'image/png')); const name = asdFileName('png');
+    const file = new File([blob], name, { type: 'image/png' });
+    const touch = navigator.maxTouchPoints > 0 && /iPhone|iPad|Android|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document;
+    if (touch && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    toast('PNGを保存しました');
+  } catch (e) { toast('PNGを作成できませんでした'); console.error(e); }
+}
+function asdPrintHTML() {
+  const r = asdSVG(asd, {}), g = r.geom, fl = asdFlags(g);
+  return `<h1>心房中隔欠損（ASD）病変・リム シェーマ</h1>
+    <div class="meta"><span>症例ID：${esc(asd.id) || '　　　　　　'}</span><span>検査日：${esc(asd.date) || '　　　　　　'}</span><span>作成：SHD Toolkit</span></div>
+    <div class="fig">${r.svg}</div>
+    <div class="cols"><div><h2>リム径</h2><table><tr><th>リム</th><th>径（mm）</th>${g.defs.length > 1 ? '<th>計測元</th>' : ''}</tr>
+      ${g.rims.map(x => `<tr><td>${CIRC[x.n]} ${x.jp}（${x.en}）</td><td class="n ${x.known && x.v < RIM_MIN ? 'bad' : ''}">${x.known ? fmtMM(x.v) : '—'}</td>${g.defs.length > 1 ? `<td>${esc(x.from)}</td>` : ''}</tr>`).join('')}</table></div>
+    <div><h2>欠損孔</h2><table><tr><th>孔</th><th>長径×短径（mm）</th></tr>
+      ${g.defs.map(e => `<tr><td>${e.name}</td><td class="n">${e.ghost ? '—' : fmtMM(e.L) + ' × ' + fmtMM(e.S)}</td></tr>`).join('')}
+      ${g.defs.filter(e => e.idx != null).map(e => `<tr><td>主孔–${e.name} 間</td><td class="n">${fmtMM(e.gap)}</td></tr>`).join('')}</table>
+      <h2 style="margin-top:3mm">所見</h2><ul>${fl.map(x => `<li>${esc(x.s)}</li>`).join('')}</ul>
+      ${asd.memo ? `<h2 style="margin-top:3mm">コメント</h2><div style="font-size:9.5pt;white-space:pre-wrap">${esc(asd.memo)}</div>` : ''}</div></div>
+    <div class="foot">右房側から中隔を正面視した模式図（上：頭側、右：前方）。リム径・欠損孔径は実寸比例、周囲構造物の形は模式的。赤字は5 mm未満のリム。</div>`;
+}
+function asdPrint() { $('printSheet').innerHTML = asdPrintHTML(); setTimeout(() => window.print(), 60); }
+
+/* ============ 起動 ============ */
+avaRender(); asdSubUI(); asdRender();
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+</script>
+</body>
+</html>
