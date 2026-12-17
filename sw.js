@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shd-toolkit-v1';
+const CACHE_NAME = 'shd-toolkit-v3';
 const CACHE_FILES = [
   './', './index.html', './manifest.json',
   './icon-192.png', './icon-512.png', './icon-180.png'

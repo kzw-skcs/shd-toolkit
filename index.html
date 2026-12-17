@@ -52,11 +52,19 @@ textarea{min-height:60px;resize:vertical}
 .btn.ghost{border-color:var(--line);color:var(--sub);font-weight:600}
 .btn.sm{flex:none;min-height:40px;font-size:13px}
 /* AVA stage grid */
-.sgrid{display:grid;grid-template-columns:42px repeat(4,1fr);gap:5px;align-items:center}
+.sgrid{display:grid;grid-template-columns:40px repeat(4,1fr) 36px;gap:5px;align-items:center}
 .sgrid .h{font-size:11px;color:var(--sub);text-align:center;line-height:1.25}
 .sgrid .h b{display:block;color:var(--text);font-size:12px}
 .sgrid .s{font-weight:700;font-size:13px;color:var(--navy)}
-.sgrid input{padding:8px 4px;text-align:center}
+.sgrid input{padding:8px 2px;text-align:center}
+.sgrid input.x{background:#eef1f4;color:#8a97a4;text-decoration:line-through}
+.ck{width:36px;height:44px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center;font:inherit}
+.ck span{width:26px;height:26px;border-radius:7px;border:2px solid #9aa8b5;background:#fff;color:transparent;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;line-height:1}
+.ck.on span{background:var(--navy2);border-color:var(--navy2);color:#fff}
+.ck:disabled span{opacity:.45}
+.ck:focus-visible span{outline:2px solid var(--blue);outline-offset:2px}
+table.t tr.ex td{color:#9aa5b0;text-decoration:line-through}
+table.t tr.ex td:first-child{text-decoration:none}
 .verdict{border-radius:14px;padding:16px;margin-bottom:12px;border:2px solid var(--line);background:#fff}
 .verdict .lab{font-size:12px;color:var(--sub);font-weight:600}
 .verdict .val{font-size:38px;font-weight:800;line-height:1.1;margin:2px 0 4px;font-variant-numeric:tabular-nums}
@@ -80,7 +88,7 @@ textarea{min-height:60px;resize:vertical}
 .kpi .t{font-size:11.5px;font-weight:700}
 .kpi.bad .v,.kpi.bad .t{color:var(--warn)} .kpi.good .t{color:var(--ok)}
 table.t{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
-table.t th,table.t td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:6px 3px;text-align:right;white-space:nowrap}
 table.t th{font-size:11.5px;color:var(--sub);font-weight:600}
 table.t th:first-child,table.t td:first-child{text-align:left}
 table.t tr.pk td{font-weight:700;background:#f6f9fc}
@@ -116,7 +124,7 @@ nav.bottom button.on{color:var(--navy2);font-weight:700}
 #toast.on{opacity:1}
 #printSheet{display:none}
 .disc{font-size:11.5px;color:var(--sub);margin:4px 2px 0}
-@media (min-width:700px){.sgrid{grid-template-columns:64px repeat(4,1fr);gap:8px}.rimgrid{grid-template-columns:repeat(4,1fr)}}
+@media (min-width:700px){.sgrid{grid-template-columns:64px repeat(4,1fr) 44px;gap:8px}.rimgrid{grid-template-columns:repeat(4,1fr)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @page{size:A4 portrait;margin:12mm}
 @media print{
@@ -164,17 +172,19 @@ nav.bottom button.on{color:var(--navy2);font-weight:700}
 <section class="view" id="view-ava">
   <div class="card">
     <h2>基本計測</h2>
-    <div class="row2">
-      <div><label class="f" for="avaLvot">LVOT径（mm）</label><input id="avaLvot" type="number" inputmode="decimal" step="0.1" placeholder="例 20"></div>
-      <div><label class="f" for="avaBsa">体表面積 m²（任意）</label><input id="avaBsa" type="number" inputmode="decimal" step="0.01" placeholder="例 1.55"></div>
+    <div><label class="f" for="avaLvot">LVOT径（mm）</label><input id="avaLvot" type="number" inputmode="decimal" step="0.1" placeholder="例 20"></div>
+    <div class="row3" style="margin-top:8px">
+      <div><label class="f" for="avaH">身長（cm）</label><input id="avaH" type="number" inputmode="decimal" step="0.1" placeholder="例 158"></div>
+      <div><label class="f" for="avaW">体重（kg）</label><input id="avaW" type="number" inputmode="decimal" step="0.1" placeholder="例 55"></div>
+      <div><label class="f" for="avaBsa">体表面積（m²）</label><input id="avaBsa" type="number" inputmode="decimal" step="0.01" placeholder="自動計算"></div>
     </div>
-    <p class="hint">LVOT径は安静時の計測値を全段階で共通に使用します。</p>
+    <p class="hint">LVOT径は安静時の計測値を全段階で共通に使用します。身長と体重を入れると体表面積を自動計算します（DuBois式）。体表面積を直接入力することもできます。未入力でもProjected AVAは計算でき、SVIだけが空欄になります。</p>
   </div>
 
   <div class="card">
     <h2>各負荷段階の計測値 <small>安静時＋1段階以上</small></h2>
     <div class="sgrid" id="avaGrid"></div>
-    <p class="hint">計測した段階だけ入力してください（空欄の段階は無視）。3点以上そろうと回帰法で算出します。LVETは大動脈弁の駆出時間。平均圧較差は任意です。</p>
+    <p class="hint">計測した段階だけ入力してください（空欄の段階は無視）。3点以上そろうと回帰法で算出します。LVETは大動脈弁の駆出時間。平均圧較差は任意です。<br>右端のチェックを外すと、入力値を残したままその段階を計算から除外できます（外れ値の除外用。安静時は計算の基準のため外せません）。</p>
     <div class="btns">
       <button class="btn ghost sm" onclick="avaSample()">サンプル入力</button>
       <button class="btn ghost sm" onclick="avaClear()">クリア</button>
@@ -254,19 +264,19 @@ nav.bottom button.on{color:var(--navy2);font-weight:700}
     <p>低流量・低圧較差AS（主にLVEF低下のclassical LFLG AS）で、ドブタミン負荷後も流量が正常化せずAVAと圧較差の不一致が残るときに、「流量が正常（250 mL/s）だったらAVAはいくつか」を推定する指標です。</p>
     <h3>計算式</h3>
     <div class="formula">SV = π × (LVOT径/2)² × LVOT VTI</div>
-    <div class="formula" style="margin-top:4px">Q（平均経弁流量）= SV ÷ LVET</div>
+    <div class="formula" style="margin-top:4px">FR（flow rate：平均経弁流量）= SV ÷ LVET</div>
     <div class="formula" style="margin-top:4px">AVA = SV ÷ AV VTI</div>
-    <div class="formula" style="margin-top:4px">AVAproj = AVArest + 傾き × (250 − Qrest)</div>
+    <div class="formula" style="margin-top:4px">AVAproj = AVArest + 傾き × (250 − FRrest)</div>
     <ul>
-      <li><b>簡易法</b>：傾き＝(AVApeak − AVArest) ÷ (Qpeak − Qrest)。安静時と最大流量時の2点。</li>
-      <li><b>回帰法（従来法）</b>：各段階のAVAをQに対してプロットし、最小二乗法の回帰直線の傾きを使用。本アプリでは3点以上で自動的に採用。</li>
+      <li><b>簡易法</b>：傾き＝(AVApeak − AVArest) ÷ (FRpeak − FRrest)。安静時とFR最大時の2点。</li>
+      <li><b>回帰法（従来法）</b>：各段階のAVAをFRに対してプロットし、最小二乗法の回帰直線の傾きを使用。本アプリでは3点以上で自動的に採用。</li>
     </ul>
     <h3>判定</h3>
     <ul>
       <li>AVAproj ≤ 1.0 cm²：True severe AS を支持</li>
       <li>AVAproj ＞ 1.0 cm²：Pseudo-severe AS を示唆</li>
-      <li>Qの増加率が15%未満では推定の信頼性が低い（CTの大動脈弁石灰化スコアなど他の指標を併用）。</li>
-      <li>Qは心拍出量ではなく「収縮期の平均経弁流量」。SV増加率20%以上で定義するflow reserveとは別の指標で、SVが増えなくてもLVET短縮でQは増加しうる。</li>
+      <li>FRの増加率が15%未満では推定の信頼性が低い（CTの大動脈弁石灰化スコアなど他の指標を併用）。</li>
+      <li>FR（flow rate）は心拍出量ではなく「収縮期の平均経弁流量」。SV増加率20%以上で定義するflow reserveとは別の指標で、SVが増えなくてもLVET短縮でFRは増加しうる。</li>
     </ul>
     <h3>主な文献</h3>
     <ol>
@@ -295,7 +305,7 @@ nav.bottom button.on{color:var(--navy2);font-weight:700}
       <li>シェーマは右房側から中隔を正面視した模式図です（上＝頭側、右＝前方）。リム径と欠損孔径は実寸比例ですが、周囲構造物の形は模式的です。</li>
     </ul>
   </div>
-  <p class="disc">SHD Toolkit v1.0（2026-12）／ SK Clinical Support</p>
+  <p class="disc">SHD Toolkit v1.2（2026-12）／ SK Clinical Support</p>
 </section>
 </main>
 
@@ -362,26 +372,46 @@ function histClear() {
 const STAGES = [['rest', '安静'], ['5', '5γ'], ['10', '10γ'], ['15', '15γ'], ['20', '20γ'], ['25', '25γ'], ['30', '30γ']];
 const AVA_F = [['lv', 'LVOT VTI', 'cm'], ['av', 'AV VTI', 'cm'], ['et', 'LVET', 'ms'], ['pg', '平均PG', 'mmHg']];
 (function buildAvaGrid() {
-  let h = '<div></div>' + AVA_F.map(f => `<div class="h"><b>${f[1]}</b>${f[2]}</div>`).join('');
+  let h = '<div></div>' + AVA_F.map(f => `<div class="h"><b>${f[1]}</b>${f[2]}</div>`).join('') + '<div></div>';
   STAGES.forEach(s => {
-    h += `<div class="s">${s[1]}</div>` + AVA_F.map(f => `<input type="number" inputmode="decimal" step="0.1" id="a_${s[0]}_${f[0]}" aria-label="${s[1]} ${f[1]}">`).join('');
+    h += `<div class="s">${s[1]}</div>` + AVA_F.map(f => `<input type="number" inputmode="decimal" step="0.1" id="a_${s[0]}_${f[0]}" aria-label="${s[1]} ${f[1]}">`).join('')
+      + `<button type="button" class="ck on" id="a_${s[0]}_on" role="checkbox" aria-checked="true" aria-label="${s[1]}を計算に含める"${s[0] === 'rest' ? ' disabled' : ''} onclick="avaToggle('${s[0]}')"><span>✓</span></button>`;
   });
   $('avaGrid').innerHTML = h;
-  $('view-ava').addEventListener('input', avaRender);
+  $('view-ava').addEventListener('input', ev => {
+    const id = ev.target && ev.target.id;
+    if (id === 'avaH' || id === 'avaW') avaAutoBsa();
+    if (id === 'avaBsa') bsaAuto = false;          // 手入力した値はそのまま使う
+    avaRender();
+  });
 })();
+let bsaAuto = false;
+const duboisBSA = (h, w) => 0.007184 * Math.pow(h, 0.725) * Math.pow(w, 0.425);   // 身長cm・体重kg
+function avaAutoBsa() {
+  const h = num($('avaH').value), w = num($('avaW').value);
+  if (h > 0 && w > 0) { $('avaBsa').value = duboisBSA(h, w).toFixed(2); bsaAuto = true; }
+  else if (bsaAuto) { $('avaBsa').value = ''; bsaAuto = false; }
+}
+function avaSetOn(k, on) {
+  if (k === 'rest') on = true;
+  const b = $(`a_${k}_on`); b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
+  AVA_F.forEach(f => $(`a_${k}_${f[0]}`).classList.toggle('x', !on));
+}
+function avaToggle(k) { avaSetOn(k, !$(`a_${k}_on`).classList.contains('on')); avaRender(); }
 function avaGet() {
-  const d = { lvot: $('avaLvot').value, bsa: $('avaBsa').value, rows: {} };
-  STAGES.forEach(s => { d.rows[s[0]] = {}; AVA_F.forEach(f => { d.rows[s[0]][f[0]] = $(`a_${s[0]}_${f[0]}`).value; }); });
+  const d = { lvot: $('avaLvot').value, h: $('avaH').value, w: $('avaW').value, bsa: $('avaBsa').value, rows: {} };
+  STAGES.forEach(s => { d.rows[s[0]] = { on: $(`a_${s[0]}_on`).classList.contains('on') }; AVA_F.forEach(f => { d.rows[s[0]][f[0]] = $(`a_${s[0]}_${f[0]}`).value; }); });
   return d;
 }
 function avaSet(d) {
-  $('avaLvot').value = d.lvot || ''; $('avaBsa').value = d.bsa || '';
-  STAGES.forEach(s => AVA_F.forEach(f => { $(`a_${s[0]}_${f[0]}`).value = (d.rows && d.rows[s[0]] && d.rows[s[0]][f[0]]) || ''; }));
+  $('avaLvot').value = d.lvot || ''; $('avaH').value = d.h || ''; $('avaW').value = d.w || ''; $('avaBsa').value = d.bsa || '';
+  bsaAuto = false; if (!d.bsa) avaAutoBsa();
+  STAGES.forEach(s => { const r = (d.rows && d.rows[s[0]]) || {}; AVA_F.forEach(f => { $(`a_${s[0]}_${f[0]}`).value = r[f[0]] || ''; }); avaSetOn(s[0], r.on !== false); });
   avaRender();
 }
 function avaClear() { avaSet({ rows: {} }); }
 function avaSample() {
-  avaSet({ lvot: '20', bsa: '1.55', rows: {
+  avaSet({ lvot: '20', h: '158', w: '55', rows: {
     rest: { lv: '14.0', av: '63', et: '320', pg: '24' }, '5': { lv: '15.2', av: '65', et: '305', pg: '27' },
     '10': { lv: '16.3', av: '67', et: '290', pg: '30' }, '20': { lv: '17.5', av: '69', et: '270', pg: '34' } } });
 }
@@ -391,22 +421,23 @@ function avaCompute(d) {
   if (lvot == null || lvot <= 0) return { err: 'LVOT径を入力してください。' };
   const dcm = lvot < 5 ? lvot : lvot / 10;                 // 5未満はcm入力とみなす
   const csa = Math.PI * Math.pow(dcm / 2, 2);
-  const pts = [];
+  const all = [];
   STAGES.forEach(s => {
     const r = (d.rows || {})[s[0]] || {}; const lv = num(r.lv), av = num(r.av); let et = num(r.et); const pg = num(r.pg);
     if (lv > 0 && av > 0 && et > 0) {
       const ets = et < 5 ? et : et / 1000;                    // 5未満は秒入力とみなす
       const sv = csa * lv;
-      pts.push({ k: s[0], label: s[1], sv, et: ets * 1000, q: sv / ets, ava: sv / av, pg, svi: bsa > 0 ? sv / bsa : null });
+      all.push({ k: s[0], label: s[1], sv, et: ets * 1000, q: sv / ets, ava: sv / av, pg, svi: bsa > 0 ? sv / bsa : null, on: s[0] === 'rest' || r.on !== false });
     }
   });
+  const pts = all.filter(p => p.on);          // チェックを外した段階は計算から除外
   const rest = pts.find(p => p.k === 'rest');
-  if (!rest) return { err: '安静時の LVOT VTI・AV VTI・LVET を入力してください。', csa, pts };
+  if (!rest) return { err: '安静時の LVOT VTI・AV VTI・LVET を入力してください。', csa, pts, all, bsa };
   const stress = pts.filter(p => p.k !== 'rest');
-  if (!stress.length) return { err: '負荷時の計測値を1段階以上入力してください。', csa, pts, rest };
+  if (!stress.length) return { err: all.length > pts.length ? '計算に使える負荷段階がありません（すべて除外されています）。チェックを1段階以上入れてください。' : '負荷時の計測値を1段階以上入力してください。', csa, pts, all, rest, bsa };
   const peak = stress.reduce((a, b) => (b.q > a.q ? b : a));  // 最大流量の段階
   const dQ = peak.q - rest.q;
-  const res = { csa, dcm, bsa, pts, rest, peak, dQ, qInc: dQ / rest.q * 100, svInc: (peak.sv - rest.sv) / rest.sv * 100 };
+  const res = { csa, dcm, bsa, pts, all, rest, peak, dQ, qInc: dQ / rest.q * 100, svInc: (peak.sv - rest.sv) / rest.sv * 100 };
   if (dQ > 0) {
     const slope = (peak.ava - rest.ava) / dQ;
     res.simp = { slope, proj: rest.ava + slope * (250 - rest.q) };
@@ -428,83 +459,91 @@ function avaCompute(d) {
   }
   return res;
 }
+function avaStageTable(r) {
+  const a = r.all || []; if (!a.length) return '';
+  const ex = a.filter(p => !p.on);
+  return `<div class="card"><h2>段階ごとの計算値</h2><div class="tablewrap"><table class="t"><tr><th>段階</th><th>SV<br>mL</th><th>SVI<br>mL/m²</th><th>LVET<br>ms</th><th>FR<br>mL/s</th><th>AVA<br>cm²</th><th>平均PG<br>mmHg</th></tr>
+    ${a.map(p => `<tr class="${!p.on ? 'ex' : (p === r.peak ? 'pk' : '')}"><td>${esc(p.label)}${p === r.peak ? ' ★' : ''}${!p.on ? '（除外）' : ''}</td><td>${fx(p.sv, 1)}</td><td>${p.svi == null ? '—' : fx(p.svi, 1)}</td><td>${fx(p.et, 0)}</td><td>${fx(p.q, 0)}</td><td>${fx(p.ava, 2)}</td><td>${p.pg == null ? '—' : fx(p.pg, 0)}</td></tr>`).join('')}
+    </table></div><p class="hint">FR＝flow rate（平均経弁流量＝SV÷LVET）。${r.peak ? '★＝FRが最大の段階（増加率と簡易法の計算に使用）。' : ''}${ex.length ? '灰色の行はチェックを外して計算から除外した段階です。' : ''}${r.bsa > 0 ? '' : 'SVIは身長・体重（または体表面積）を入力すると表示されます。未入力でも他の値と判定は変わりません。'}</p></div>`;
+}
 function avaRender() {
   const r = avaCompute(avaGet()); const o = $('avaOut');
-  if (r.err) { o.innerHTML = `<div class="verdict na"><div class="lab">Projected AVA</div><div class="why">${esc(r.err)}</div></div>`; return; }
-  let h = '';
+  let h = avaStageTable(r);
+  if (r.err) { o.innerHTML = h + `<div class="verdict na"><div class="lab">Projected AVA</div><div class="why">${esc(r.err)}</div></div>`; return; }
   if (!r.main) {
     h += `<div class="verdict na"><div class="lab">Projected AVA</div><div class="dx">算出できません</div>
-      <div class="why">負荷で平均経弁流量（Q）が増加していません（${fx(r.rest.q, 0)} → ${fx(r.peak.q, 0)} mL/s）。CTの大動脈弁石灰化スコアなど他の指標で評価してください。</div></div>`;
+      <div class="why">負荷でFR（flow rate：平均経弁流量）が増加していません（${fx(r.rest.q, 0)} → ${fx(r.peak.q, 0)} mL/s）。CTの大動脈弁石灰化スコアなど他の指標で評価してください。</div></div>`;
   } else {
     const t = r.verdict === 'true';
     h += `<div class="verdict ${r.verdict}">
-      <div class="lab">Projected AVA（Q＝250 mL/s時の推定AVA）</div>
+      <div class="lab">Projected AVA（FR＝250 mL/s時の推定AVA）</div>
       <div class="val">${fx(r.proj, 2)}<small>cm²</small></div>
       <div class="dx">${t ? 'True severe AS を支持' : 'Pseudo-severe AS を示唆'}</div>
       <div class="why">${t ? '流量を正常化しても弁口面積が1.0 cm²以下にとどまる推定です。' : '流量が正常化すれば弁口面積が1.0 cm²を超える推定です。'}
       （判定基準：≤1.0 cm²＝True severe、＞1.0 cm²＝Pseudo-severe）</div></div>`;
-    if (r.lowRel) h += `<div class="banner warn"><b>⚠ 信頼性が低い結果です</b>Qの増加率が ${fx(r.qInc, 1)}% で15%に届いていません。Projected AVAの推定は不安定になるため、この判定は参考にとどめ、CTの大動脈弁石灰化スコアなど他の指標と合わせて評価してください。</div>`;
-    else h += `<div class="banner ok"><b>Qの増加率は十分です（${fx(r.qInc, 1)}%）</b>15%以上の流量増加が得られており、Projected AVAを算出できる条件を満たしています。</div>`;
+    if (r.lowRel) h += `<div class="banner warn"><b>⚠ 信頼性が低い結果です</b>FRの増加率が ${fx(r.qInc, 1)}% で15%に届いていません。Projected AVAの推定は不安定になるため、この判定は参考にとどめ、CTの大動脈弁石灰化スコアなど他の指標と合わせて評価してください。</div>`;
+    else h += `<div class="banner ok"><b>FRの増加率は十分です（${fx(r.qInc, 1)}%）</b>15%以上のFR増加が得られており、Projected AVAを算出できる条件を満たしています。</div>`;
   }
   const qBad = r.qInc < 15;
   h += `<div class="kpis">
-    <div class="kpi ${qBad ? 'bad' : 'good'}"><div class="k">Qの増加率（安静 → ${esc(r.peak.label)}）</div><div class="v">${r.qInc >= 0 ? '+' : ''}${fx(r.qInc, 1)}<small>%</small></div><div class="t">${qBad ? '15%未満：信頼性低い' : '15%以上：算出可'}</div></div>
-    <div class="kpi"><div class="k">Q（平均経弁流量）</div><div class="v">${fx(r.rest.q, 0)} → ${fx(r.peak.q, 0)}<small>mL/s</small></div><div class="t" style="color:var(--sub)">${r.peak.q >= 250 ? '負荷時に正常流量へ到達' : '250 mL/sには未到達'}</div></div>
+    <div class="kpi ${qBad ? 'bad' : 'good'}"><div class="k">FRの増加率（安静 → ${esc(r.peak.label)}）</div><div class="v">${r.qInc >= 0 ? '+' : ''}${fx(r.qInc, 1)}<small>%</small></div><div class="t">${qBad ? '15%未満：信頼性低い' : '15%以上：算出可'}</div></div>
+    <div class="kpi"><div class="k">FR（flow rate）</div><div class="v">${fx(r.rest.q, 0)} → ${fx(r.peak.q, 0)}<small>mL/s</small></div><div class="t" style="color:var(--sub)">${r.peak.q >= 250 ? '負荷時に正常流量へ到達' : '250 mL/sには未到達'}</div></div>
     <div class="kpi"><div class="k">SVの増加率（flow reserve）</div><div class="v">${r.svInc >= 0 ? '+' : ''}${fx(r.svInc, 1)}<small>%</small></div><div class="t" style="color:var(--sub)">${r.svInc >= 20 ? '20%以上：flow reserveあり' : '20%未満：flow reserveなし'}</div></div>
     <div class="kpi"><div class="k">AVA（安静 → ${esc(r.peak.label)}）</div><div class="v">${fx(r.rest.ava, 2)} → ${fx(r.peak.ava, 2)}<small>cm²</small></div><div class="t" style="color:var(--sub)">LVOT面積 ${fx(r.csa, 2)} cm²</div></div>
   </div>`;
   // 注意事項
   const notes = [];
+  const ex = r.all.filter(p => !p.on);
+  if (ex.length) notes.push(`計算から除外した段階：${ex.map(p => esc(p.label)).join('、')}（入力値は保持しています）。`);
   if (r.main) {
     if (r.method === 'reg') notes.push(`回帰法（${r.reg.n}点の最小二乗回帰）で算出。傾き ${fx(r.reg.slope * 100, 3)} cm²/100 mL/s、R² ${fx(r.reg.r2, 2)}。${r.simp ? `簡易法（安静と${esc(r.peak.label)}の2点）では ${fx(r.simp.proj, 2)} cm²。` : ''}`);
     else notes.push(`簡易法（安静と${esc(r.peak.label)}の2点）で算出。傾き ${fx(r.simp.slope * 100, 3)} cm²/100 mL/s。3点以上入力すると回帰法で算出します。`);
     if (r.reg && r.simp && ((r.reg.proj <= 1.0) !== (r.simp.proj <= 1.0))) notes.push('⚠ 回帰法と簡易法で判定が分かれています（境界例）。計測値を再確認し、他の指標と合わせて判断してください。');
     if (r.method === 'reg' && r.reg.r2 < 0.7) notes.push('⚠ 回帰直線への当てはまりが良くありません（R² < 0.7）。各段階の計測値を確認してください。');
-    if (r.main.slope < 0) notes.push('⚠ 流量が増えるほどAVAが小さくなる計算になっています。LVOT VTI / AV VTIの計測位置・入力値を確認してください。');
-    if (r.rest.q >= 250) notes.push('安静時の流量がすでに250 mL/s以上です。低流量ではないため、通常は安静時のAVAで評価できます。');
+    if (r.main.slope < 0) notes.push('⚠ FRが増えるほどAVAが小さくなる計算になっています。LVOT VTI / AV VTIの計測位置・入力値を確認してください。');
+    if (r.rest.q >= 250) notes.push('安静時のFRがすでに250 mL/s以上です。低流量ではないため、通常は安静時のAVAで評価できます。');
     if (Math.abs(r.proj - 1.0) <= 0.05) notes.push('Projected AVAが1.0 cm²付近です。計測誤差で判定が変わりうる範囲です。');
   }
-  const pgP = r.peak.pg, pgR = r.rest.pg;
+  const pgP = r.peak.pg;
   if (pgP != null) {
-    if (pgP >= 40 && r.peak.ava <= 1.0) notes.push(`通常のDSE基準：最大流量時の平均圧較差 ${fx(pgP, 0)} mmHg（≥40）かつAVA ≤1.0 cm² → True severe AS に合致。`);
-    else if (pgP < 40 && r.peak.ava > 1.0) notes.push(`通常のDSE基準：最大流量時の平均圧較差 ${fx(pgP, 0)} mmHg（<40）かつAVA >1.0 cm² → Pseudo-severe AS に合致。`);
-    else notes.push(`通常のDSE基準では不一致（最大流量時の平均圧較差 ${fx(pgP, 0)} mmHg、AVA ${fx(r.peak.ava, 2)} cm²）。このような場合にProjected AVAが役立ちます。`);
+    if (pgP >= 40 && r.peak.ava <= 1.0) notes.push(`通常のDSE基準：FR最大時の平均圧較差 ${fx(pgP, 0)} mmHg（≥40）かつAVA ≤1.0 cm² → True severe AS に合致。`);
+    else if (pgP < 40 && r.peak.ava > 1.0) notes.push(`通常のDSE基準：FR最大時の平均圧較差 ${fx(pgP, 0)} mmHg（<40）かつAVA >1.0 cm² → Pseudo-severe AS に合致。`);
+    else notes.push(`通常のDSE基準では不一致（FR最大時の平均圧較差 ${fx(pgP, 0)} mmHg、AVA ${fx(r.peak.ava, 2)} cm²）。このような場合にProjected AVAが役立ちます。`);
   }
   if (r.rest.svi != null) notes.push(`安静時SVi ${fx(r.rest.svi, 1)} mL/m²（${r.rest.svi < 35 ? '<35：低流量' : '≥35：低流量ではない'}）。`);
   if (notes.length) h += `<div class="card"><h2>判定の補足</h2><ul class="flags">${notes.map(n => `<li>${n}</li>`).join('')}</ul></div>`;
-  h += `<div class="card"><h2>AVA と Q の関係</h2>${avaChart(r)}<p class="hint">●実測値、実線＝${r.method === 'reg' ? '回帰直線' : '2点を結ぶ直線'}、破線＝250 mL/sまでの外挿、◆＝Projected AVA。</p></div>`;
-  h += `<div class="card"><h2>段階ごとの計算値</h2><div class="tablewrap"><table class="t"><tr><th>段階</th><th>SV<br>mL</th><th>LVET<br>ms</th><th>Q<br>mL/s</th><th>AVA<br>cm²</th><th>平均PG<br>mmHg</th></tr>
-    ${r.pts.map(p => `<tr class="${p === r.peak ? 'pk' : ''}"><td>${esc(p.label)}${p === r.peak ? ' ★' : ''}</td><td>${fx(p.sv, 1)}</td><td>${fx(p.et, 0)}</td><td>${fx(p.q, 0)}</td><td>${fx(p.ava, 2)}</td><td>${p.pg == null ? '—' : fx(p.pg, 0)}</td></tr>`).join('')}
-    </table></div><p class="hint">★＝Qが最大の段階（増加率と簡易法の計算に使用）。</p>
+  h += `<div class="card"><h2>AVA と FR の関係</h2>${avaChart(r)}<p class="hint">●実測値、○＝除外した段階、実線＝${r.method === 'reg' ? '回帰直線' : '2点を結ぶ直線'}、破線＝250 mL/sまでの外挿、◆＝Projected AVA。外れ値は上の入力表のチェックを外すと除外できます。</p>
     <div class="btns"><button class="btn pri" onclick="avaSave()">履歴に保存</button><button class="btn" onclick="avaCopy()">結果をコピー</button></div></div>`;
   o.innerHTML = h;
 }
 function avaChart(r) {
   const W = 340, H = 230, L = 42, R = 14, T = 14, B = 36;
-  const qs = r.pts.map(p => p.q), as = r.pts.map(p => p.ava);
+  const qs = r.all.map(p => p.q), as = r.all.map(p => p.ava), qin = r.pts.map(p => p.q);
   if (r.main) as.push(r.proj);
   let x0 = Math.min(...qs, 250) * 0.85, x1 = Math.max(...qs, 250) * 1.06;
   let y0 = Math.min(...as, 1.0) - 0.15, y1 = Math.max(...as, 1.0) + 0.15; if (y0 < 0) y0 = 0;
   const X = q => L + (q - x0) / (x1 - x0) * (W - L - R), Y = a => T + (y1 - a) / (y1 - y0) * (H - T - B);
-  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="AVAと流量Qの散布図" style="max-width:520px;display:block;margin:0 auto;font-family:inherit">`;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="AVAとFR（flow rate）の散布図" style="max-width:520px;display:block;margin:0 auto;font-family:inherit">`;
   s += `<rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="#fff" stroke="#cdd6de"/>`;
   const xt = niceTicks(x0, x1, 5), yt = niceTicks(y0, y1, 5);
   xt.forEach(v => { s += `<line x1="${X(v)}" y1="${H - B}" x2="${X(v)}" y2="${H - B + 4}" stroke="#8a97a4"/><text x="${X(v)}" y="${H - B + 15}" font-size="10" text-anchor="middle" fill="#5b6b7a">${v}</text>`; });
   yt.forEach(v => { s += `<line x1="${L - 4}" y1="${Y(v)}" x2="${L}" y2="${Y(v)}" stroke="#8a97a4"/><text x="${L - 6}" y="${Y(v) + 3.5}" font-size="10" text-anchor="end" fill="#5b6b7a">${v.toFixed(1)}</text>`; });
-  s += `<text x="${(L + W - R) / 2}" y="${H - 4}" font-size="10.5" text-anchor="middle" fill="#1b2733">Q（mL/s）</text>`;
+  s += `<text x="${(L + W - R) / 2}" y="${H - 4}" font-size="10.5" text-anchor="middle" fill="#1b2733">FR（mL/s）</text>`;
   s += `<text transform="translate(11 ${(T + H - B) / 2}) rotate(-90)" font-size="10.5" text-anchor="middle" fill="#1b2733">AVA（cm²）</text>`;
   s += `<line x1="${L}" y1="${Y(1)}" x2="${W - R}" y2="${Y(1)}" stroke="#c8322b" stroke-width="1" stroke-dasharray="2 3"/><text x="${L + 4}" y="${Y(1) - 4}" font-size="10" fill="#c8322b">1.0 cm²</text>`;
   s += `<line x1="${X(250)}" y1="${T}" x2="${X(250)}" y2="${H - B}" stroke="#5b6b7a" stroke-width="1" stroke-dasharray="2 3"/><text x="${X(250) - 4}" y="${T + 11}" font-size="10" text-anchor="end" fill="#5b6b7a">250</text>`;
   if (r.main) {
     const f = q => r.rest.ava + r.main.slope * (q - r.rest.q);
-    const qa = Math.min(...qs), qb = Math.max(...qs);
+    const qa = Math.min(...qin), qb = Math.max(...qin);
     s += `<line x1="${X(qa)}" y1="${Y(f(qa))}" x2="${X(qb)}" y2="${Y(f(qb))}" stroke="#16466f" stroke-width="2"/>`;
     if (qb < 250) s += `<line x1="${X(qb)}" y1="${Y(f(qb))}" x2="${X(250)}" y2="${Y(f(250))}" stroke="#16466f" stroke-width="2" stroke-dasharray="5 4"/>`;
     const px = X(250), py = Y(r.proj), c = r.verdict === 'true' ? '#c8322b' : '#1d5fa8';
     s += `<path d="M${px} ${py - 7} L${px + 7} ${py} L${px} ${py + 7} L${px - 7} ${py} Z" fill="${c}" stroke="#fff" stroke-width="1.5"/>`;
     s += `<text x="${px - 10}" y="${py + (r.proj > 1 ? -9 : 17)}" font-size="11" font-weight="700" text-anchor="end" fill="${c}">${r.proj.toFixed(2)}</text>`;
   }
-  r.pts.forEach(p => { s += `<circle cx="${X(p.q)}" cy="${Y(p.ava)}" r="4.5" fill="#16466f" stroke="#fff" stroke-width="1.5"/><text x="${X(p.q)}" y="${Y(p.ava) + 15}" font-size="9.5" text-anchor="middle" fill="#16466f">${esc(p.label)}</text>`; });
+  r.all.forEach(p => { s += p.on
+    ? `<circle cx="${X(p.q)}" cy="${Y(p.ava)}" r="4.5" fill="#16466f" stroke="#fff" stroke-width="1.5"/><text x="${X(p.q)}" y="${Y(p.ava) + 15}" font-size="9.5" text-anchor="middle" fill="#16466f">${esc(p.label)}</text>`
+    : `<circle cx="${X(p.q)}" cy="${Y(p.ava)}" r="4" fill="#fff" stroke="#9aa5b0" stroke-width="1.5" stroke-dasharray="2 1.5"/><text x="${X(p.q)}" y="${Y(p.ava) + 15}" font-size="9.5" text-anchor="middle" fill="#9aa5b0">${esc(p.label)}（除外）</text>`; });
   return s + '</svg>';
 }
 function niceTicks(a, b, n) {
@@ -514,10 +553,10 @@ function niceTicks(a, b, n) {
   return out;
 }
 function avaText(r) {
-  if (!r.main) return `DSE：Q ${fx(r.rest.q, 0)}→${fx(r.peak.q, 0)} mL/s。流量増加なくProjected AVA算出不可。`;
-  return `DSE（安静→${r.peak.label}）：Q ${fx(r.rest.q, 0)}→${fx(r.peak.q, 0)} mL/s（${r.qInc >= 0 ? '+' : ''}${fx(r.qInc, 1)}%）、SV ${fx(r.rest.sv, 0)}→${fx(r.peak.sv, 0)} mL（${r.svInc >= 0 ? '+' : ''}${fx(r.svInc, 1)}%）、AVA ${fx(r.rest.ava, 2)}→${fx(r.peak.ava, 2)} cm²。` +
+  if (!r.main) return `DSE：FR ${fx(r.rest.q, 0)}→${fx(r.peak.q, 0)} mL/s。FR増加なくProjected AVA算出不可。`;
+  return `DSE（安静→${r.peak.label}）：FR ${fx(r.rest.q, 0)}→${fx(r.peak.q, 0)} mL/s（${r.qInc >= 0 ? '+' : ''}${fx(r.qInc, 1)}%）、SV ${fx(r.rest.sv, 0)}→${fx(r.peak.sv, 0)} mL（${r.svInc >= 0 ? '+' : ''}${fx(r.svInc, 1)}%）、AVA ${fx(r.rest.ava, 2)}→${fx(r.peak.ava, 2)} cm²。` +
     `Projected AVA ${fx(r.proj, 2)} cm²（${r.method === 'reg' ? '回帰法 ' + r.reg.n + '点' : '簡易法'}）→ ${r.verdict === 'true' ? 'True severe AS を支持' : 'Pseudo-severe AS を示唆'}。` +
-    (r.lowRel ? 'ただしQ増加率15%未満のため信頼性は低い。' : '');
+    (r.lowRel ? 'ただしFR増加率15%未満のため信頼性は低い。' : '') + (r.all.some(p => !p.on) ? `（${r.all.filter(p => !p.on).map(p => p.label).join('・')}は外れ値として除外）` : '');
 }
 function avaSave() {
   const d = avaGet(), r = avaCompute(d); if (r.err) { toast('入力が不足しています'); return; }
